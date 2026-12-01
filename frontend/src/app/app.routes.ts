@@ -20,6 +20,11 @@ export const routes: Routes = [
     loadComponent: () => import('./tourisme/pages/djerba/djerba').then((m) => m.Djerba),
   },
   {
+    path: 'budget-djerba',
+    title: 'Budget Djerba',
+    loadComponent: () => import('./tourisme/pages/budget/budget').then((m) => m.Budget),
+  },
+  {
     path: 'sites',
     title: 'À visiter',
     loadComponent: () => import('./tourisme/pages/sites').then((m) => m.Sites),
