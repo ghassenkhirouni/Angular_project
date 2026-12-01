@@ -40,7 +40,7 @@ const normalize = (text: string) =>
         <button type="button" class="btn" (click)="service.load()">Réessayer</button>
       </div>
     } @else {
-      <div class="grid">
+      <div class="grid grid--auto">
         @for (excursion of filtered(); track excursion.id) {
           <app-excursion-card [excursion]="excursion" (reserve)="onReserve($event)" (remove)="onRemove($event)" />
         } @empty {
