@@ -15,6 +15,11 @@ export const routes: Routes = [
     loadComponent: () => import('./tourisme/pages/map/map').then((m) => m.TunisiaMap),
   },
   {
+    path: 'destinations/djerba',
+    title: 'Djerba',
+    loadComponent: () => import('./tourisme/pages/djerba/djerba').then((m) => m.Djerba),
+  },
+  {
     path: 'sites',
     title: 'À visiter',
     loadComponent: () => import('./tourisme/pages/sites').then((m) => m.Sites),
