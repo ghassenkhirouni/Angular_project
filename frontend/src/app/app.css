@@ -1,0 +1,8 @@
+.header { background: var(--navy); color: #fff; }
+.header-inner { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding-top: 14px; padding-bottom: 14px; }
+.brand { color: #fff; font-size: 1.35rem; font-weight: 700; text-decoration: none; }
+.brand span { color: var(--sun); }
+nav { display: flex; gap: 6px; }
+nav a { color: #fff; text-decoration: none; padding: 8px 14px; border-radius: 999px; font-weight: 600; }
+nav a:hover { background: rgba(255, 255, 255, 0.14); }
+nav a.active { background: #fff; color: var(--navy); }
