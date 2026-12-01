@@ -8,6 +8,11 @@ export const routes: Routes = [
     loadComponent: () => import('./excursions/excursion-list').then((m) => m.ExcursionList),
   },
   {
+    path: 'excursions/:id',
+    title: 'Détail de l’excursion',
+    loadComponent: () => import('./excursions/excursion-detail').then((m) => m.ExcursionDetail),
+  },
+  {
     path: '**',
     title: 'Page introuvable',
     loadComponent: () => import('./not-found').then((m) => m.NotFound),
