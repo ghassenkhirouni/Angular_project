@@ -1,0 +1,127 @@
+<section class="dj-hero" [style.background-image]="'url(' + hero + ')'">
+  <div class="dj-hero__overlay"></div>
+  <div class="container dj-hero__content">
+    <a routerLink="/carte" class="dj-hero__crumb">← Destinations</a>
+    <h1>Djerba</h1>
+    <p>{{ zone.tagline }}</p>
+  </div>
+</section>
+
+<nav class="dj-anchors" aria-label="Sections de la page">
+  <div class="container dj-anchors__inner">
+    @for (a of anchors; track a.id) {
+      <button type="button" (click)="scrollTo(a.id)">{{ a.label }}</button>
+    }
+  </div>
+</nav>
+
+<section class="container dj-intro">
+  <p class="eyebrow">Introduction</p>
+  <p class="dj-intro__text">
+    Des plages de sable fin aux ruelles blanches de Houmt Souk, des ateliers de potiers aux fresques de Djerbahood,
+    Djerba mêle douceur méditerranéenne et traditions séculaires. Une île à taille humaine,
+    idéale pour ceux qui aiment autant la mer que la culture.
+  </p>
+</section>
+
+<section id="points-forts" class="dj-section">
+  <div class="container">
+    <h2>Points forts</h2>
+  </div>
+  <div class="dj-slider" tabindex="0" aria-label="Points forts de Djerba">
+    @for (h of highlights; track h.title) {
+      <article class="dj-slide">
+        <img [src]="h.image" [alt]="h.title" loading="lazy" />
+        <div class="dj-slide__caption">
+          <h3>{{ h.title }}</h3>
+          <p>{{ h.text }}</p>
+        </div>
+      </article>
+    }
+  </div>
+</section>
+
+<section id="coup-d-oeil" class="dj-section dj-section--sand">
+  <div class="container">
+    <h2>Djerba en un coup d’œil</h2>
+    <div class="dj-glance">
+      <div>
+        @for (g of glance; track g.title; let i = $index) {
+          <div class="dj-acc" [class.dj-acc--open]="openGlance() === i">
+            <button type="button" (click)="openGlance.set(openGlance() === i ? -1 : i)" [attr.aria-expanded]="openGlance() === i">
+              <span>{{ g.title }}</span>
+              <span class="dj-acc__sign">{{ openGlance() === i ? '−' : '+' }}</span>
+            </button>
+            @if (openGlance() === i) {
+              <p>{{ g.text }}</p>
+            }
+          </div>
+        }
+      </div>
+      <div class="dj-glance__map">
+        <app-points-map [points]="zone.points!" label="Carte de Djerba" />
+        <div class="chips">
+          @for (p of zone.points; track p.name; let i = $index) {
+            <button type="button" class="chip" (click)="focusPoint(i)">📍 {{ p.name }}</button>
+          }
+        </div>
+        <a routerLink="/carte" class="link-arrow">Voir toute la Tunisie sur la carte →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="impressions" class="dj-section container">
+  <h2>Impressions</h2>
+  <div class="dj-gallery">
+    @for (photo of gallery; track photo.src) {
+      <img [src]="photo.src" [alt]="photo.alt" loading="lazy" />
+    }
+  </div>
+</section>
+
+<section id="evenements" class="dj-section container">
+  <h2>Événements</h2>
+  <div class="dj-events">
+    @for (e of events; track e.name) {
+      <article class="dj-event">
+        <span class="dj-event__period">{{ e.period }}</span>
+        <h3>{{ e.name }}</h3>
+        <p>{{ e.text }}</p>
+      </article>
+    }
+  </div>
+  <p class="muted">Les dates changent chaque année : vérifiez le programme avant de réserver.</p>
+</section>
+
+<section id="experiences" class="dj-section dj-section--sand">
+  <div class="container">
+    <h2>Expériences & activités</h2>
+    <div class="grid grid--4">
+      @for (x of experiences; track x.title) {
+        <article class="dj-card">
+          <span class="dj-card__icon">{{ x.icon }}</span>
+          <h3>{{ x.title }}</h3>
+          <p>{{ x.text }}</p>
+        </article>
+      }
+    </div>
+  </div>
+</section>
+
+<section id="infos" class="dj-section container">
+  <h2>Informations de voyage</h2>
+  <div class="grid grid--4">
+    @for (t of travel; track t.title) {
+      <article class="dj-card dj-card--line">
+        <span class="dj-card__icon">{{ t.icon }}</span>
+        <h3>{{ t.title }}</h3>
+        <p>{{ t.text }}</p>
+      </article>
+    }
+  </div>
+  <div class="dj-cta">
+    <a routerLink="/budget-djerba" class="btn btn--primary">💬 Estimer mon budget</a>
+    <a routerLink="/contact" class="btn btn--outline">Organiser mon séjour</a>
+  </div>
+</section>
