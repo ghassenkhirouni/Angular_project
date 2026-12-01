@@ -1,0 +1,11 @@
+# Fins de ligne identiques sous Windows et dans les conteneurs Linux.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
+*.pdf binary
+*.pptx binary
+*.docx binary
