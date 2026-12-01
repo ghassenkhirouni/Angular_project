@@ -1,0 +1,31 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Soutenance - Excursions Djerba</title><style>
+@page { size: 1280px 720px; margin: 0; }
+body { margin: 0; font-family: 'Segoe UI', Arial, sans-serif; color: #1c2733; }
+.slide { width: 1280px; height: 720px; box-sizing: border-box; padding: 56px 80px; overflow: hidden; break-after: page; position: relative; background: #f6f8fb; }
+.slide:last-child { break-after: auto; }
+h2 { color: #0b2e5c; font-size: 48px; margin: 0 0 34px; border-bottom: 6px solid #ffc457; display: inline-block; padding-bottom: 6px; }
+.cover { background: #0b2e5c; color: #fff; display: flex; flex-direction: column; justify-content: center; }
+.cover h1 { font-size: 84px; margin: 0; } .cover p { font-size: 32px; color: #ffc457; margin: 14px 0 0; }
+ul { font-size: 30px; line-height: 1.7; margin: 0 0 18px; }
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-bottom: 30px; }
+.cards div { background: #fff; border-radius: 16px; padding: 30px; border-top: 8px solid #1668b8; }
+.cards b { display: block; font-size: 34px; color: #0b2e5c; } .cards span { font-size: 23px; color: #56616e; }
+.flow { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 50px 0; font-size: 24px; }
+.flow div { border: 3px solid #1668b8; border-radius: 14px; padding: 24px 28px; text-align: center; font-weight: 700; background: #fff; }
+.flow small { display: block; font-weight: 400; font-size: 18px; }
+.big { font-size: 34px; text-align: center; }
+img { display: block; margin: 0 auto; border: 1px solid #cfd8e3; border-radius: 8px; }
+figure { margin: 0 0 20px; } pre { background: #fff; border-radius: 12px; padding: 20px 26px; font: 19px/1.45 Consolas, monospace; margin: 0; white-space: pre-wrap; }
+figcaption { font-size: 16px; color: #56616e; margin-top: 6px; }
+.cmd { font-size: 36px; text-align: center; background: #0b2e5c; color: #fff; margin-bottom: 34px; }
+</style></head><body><section class="slide cover"><h1>Excursions Djerba</h1><p>Angular · API REST · Docker</p><p>Ghassen Khirouni</p></section><section class="slide "><h2>Le besoin</h2><div class="cards"><div><b>Découvrir</b><span>catalogue des excursions</span></div><div><b>Réserver</b><span>une date, des places</span></div><div><b>Gérer</b><span>excursions et réservations</span></div></div></section><section class="slide "><h2>Démonstration</h2><ul><li>Rechercher et ouvrir une excursion</li><li>Réserver : date passée refusée</li><li>Dépasser les places : refusé</li><li>Supprimer une excursion réservée : refusé</li></ul><img src="../docs/captures/excursions.png" alt="" style="max-height:300px"></section><section class="slide "><h2>Architecture</h2><div class="flow"><div>Navigateur</div><span>→</span><div>Nginx<small>fichiers Angular</small></div>
+<span>/api →</span><div>API Express<small>Swagger UI</small></div><span>→</span><div>SQLite<small>volume Docker</small></div></div><p class="big">Excursion <b>1 — N</b> Réservation</p></section><section class="slide "><h2>Principes Angular</h2><div class="cards"><div><b>Composants</b><span>input() / output()</span></div><div><b>Templates</b><span>@if · @for · pipe durée</span></div><div><b>Services</b><span>injection · HttpClient</span></div><div><b>Routage</b><span>paramètre :id</span></div><div><b>Formulaires</b><span>réactifs + validateurs</span></div><div><b>État</b><span>signal · computed</span></div></div></section><section class="slide "><h2>Un validateur métier</h2><figure><pre><code>export function placesDisponibles(context: () =&gt; PlacesContext): ValidatorFn {
+  return (group: AbstractControl): ValidationErrors | null =&gt; {
+    const { excursionId, date, nbPersonnes } = group.value ?? {};
+    if (!excursionId || !date || !nbPersonnes) return null;
+
+    const restantes = placesRestantes(context(), excursionId, date);
+    if (restantes === null || nbPersonnes &lt;= restantes) return null;
+    return { placesInsuffisantes: { restantes } };
+  };
+}</code></pre><figcaption>frontend/src/app/shared/validators.ts</figcaption></figure><p class="big">Vérifié dans l’interface <b>et</b> dans l’API</p></section><section class="slide "><h2>API et Swagger</h2><div class="cards"><div><b>10</b><span>opérations REST</span></div><div><b>7</b><span>règles de gestion</span></div><div><b>/swagger</b><span>chaque route documentée</span></div></div><ul><li>201 créé · 204 supprimé</li><li>400 invalide · 404 introuvable · 409 conflit</li></ul></section><section class="slide "><h2>Docker</h2><pre class="cmd">docker compose up --build</pre><div class="cards"><div><b>frontend</b><span>Node → Nginx</span></div><div><b>api</b><span>Node 24 · healthcheck</span></div><div><b>volume</b><span>données conservées</span></div></div></section><section class="slide "><h2>Tests et organisation</h2><div class="cards"><div><b>25</b><span>tests unitaires</span></div><div><b>feature/…</b><span>une branche par fonctionnalité</span></div><div><b>IA</b><span>assistance déclarée</span></div></div></section><section class="slide "><h2>Bilan et suite</h2><ul><li>Authentification, guards, interceptor</li><li>Pagination</li><li>Tests de l’API dans le dépôt</li></ul><p class="big">Merci · Questions ?</p></section></body></html>
