@@ -1,4 +1,6 @@
 import { POINT_MEDIA } from './point-media';
+import { ZONE_DETAILS } from './zone-details';
+import { ZONE_POINTS } from './zone-points';
 
 export interface PointPhoto {
   src: string;
@@ -22,6 +24,12 @@ export interface MapPoint {
   media?: { photos: PointPhoto[]; video?: PointVideo };
 }
 
+export interface Experience {
+  icon: string;
+  title: string;
+  text: string;
+}
+
 export interface Zone {
   id: string;
   name: string;
@@ -39,6 +47,9 @@ export interface Zone {
   /** Points d'intérêt détaillés (affichés quand la zone est sélectionnée). */
   points?: MapPoint[];
   access?: string;
+  /** Meilleure période pour y aller. */
+  bestTime?: string;
+  experiences?: Experience[];
 }
 
 /** Coordonnées approximatives, suffisantes pour situer les lieux sur la carte. */
@@ -220,9 +231,11 @@ export const ZONES: Zone[] = [
   },
 ];
 
-// Associe photos et vidéo à chaque point d'intérêt (voir point-media.ts).
+// Points, informations de voyage, photos et vidéo : voir zone-points.ts, zone-details.ts et point-media.ts.
 for (const zone of ZONES) {
+  zone.points ??= ZONE_POINTS[zone.id];
+  Object.assign(zone, ZONE_DETAILS[zone.id]);
   for (const point of zone.points ?? []) {
-    point.media = POINT_MEDIA[point.name];
+    point.media ??= POINT_MEDIA[point.name];
   }
 }
