@@ -1,0 +1,168 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Rapport - Excursions Djerba</title>
+<style>
+@page { size: A4; margin: 18mm 16mm; }
+body { font: 10.5pt/1.5 'Segoe UI', Arial, sans-serif; color: #1c2733; margin: 0; }
+h1 { color: #0b2e5c; font-size: 17pt; border-bottom: 2px solid #1668b8; padding-bottom: 4px; margin: 22px 0 10px; break-after: avoid; }
+h2 { color: #0b2e5c; font-size: 12.5pt; margin: 14px 0 6px; break-after: avoid; }
+p, li { margin: 5px 0; }
+table { width: 100%; border-collapse: collapse; font-size: 9.5pt; margin: 8px 0; }
+th, td { border: 1px solid #cfd8e3; padding: 4px 7px; text-align: left; vertical-align: top; }
+th { background: #e8f1fb; }
+tr { break-inside: avoid; }
+figure { margin: 8px 0; break-inside: avoid; }
+pre { background: #f4f6f9; border: 1px solid #dbe1e8; border-radius: 4px; padding: 8px 10px; font: 8.4pt/1.4 Consolas, monospace; white-space: pre-wrap; margin: 0; }
+figcaption { font-size: 8.5pt; color: #56616e; margin-top: 2px; }
+img { max-width: 100%; border: 1px solid #cfd8e3; }
+img.swagger { max-height: 205mm; display: block; margin: 0 auto; }
+.cover { height: 250mm; display: flex; flex-direction: column; justify-content: center; text-align: center; break-after: page; }
+.cover h1 { border: 0; font-size: 25pt; }
+.todo { background: #fff3cd; padding: 1px 5px; }
+.box { border: 1px solid #e0b400; background: #fffaf0; padding: 8px 12px; break-inside: avoid; }
+.flow { display: flex; align-items: center; gap: 6px; justify-content: center; margin: 12px 0; font-size: 9.5pt; }
+.flow div { border: 1.5px solid #1668b8; border-radius: 6px; padding: 8px 12px; text-align: center; font-weight: 600; }
+.flow small { display: block; font-weight: 400; }
+</style></head><body>
+
+<section class="cover">
+<p>Module Développement Angular · Rapport de projet individuel</p>
+<h1>Excursions et réservations touristiques à Djerba</h1>
+<p>Application Angular, API REST documentée et déploiement avec Docker</p>
+<p style="margin-top:50px"><b>Ghassen Khirouni</b></p>
+<p>Établissement et classe : <span class="todo">[à compléter]</span><br>
+Enseignant : <span class="todo">[à compléter]</span><br>Année universitaire : <span class="todo">[à compléter]</span></p>
+</section>
+
+<h1>1. Introduction</h1>
+<p>Djerba est une destination touristique qui propose de nombreuses excursions. Ce projet réalise une application web qui présente ces excursions et gère leurs réservations, de l’analyse des besoins jusqu’au déploiement en conteneurs.</p>
+
+<h1>2. Analyse des besoins</h1>
+<table><thead><tr><th>Acteur</th><th>Besoins</th></tr></thead><tbody><tr><td>Visiteur</td><td>Consulter les excursions et réserver des places</td></tr><tr><td>Administrateur</td><td>Gérer les excursions et les réservations</td></tr></tbody></table>
+<p>La version réalisée n’a pas d’authentification : les deux profils ont accès aux mêmes actions. Les données utilisées sont fictives.</p>
+<p><b>Besoins fonctionnels :</b> liste, recherche et détail des excursions ; création, modification et suppression ; mêmes opérations sur les réservations ; refus d’une date passée ou d’un dépassement des places ; messages d’erreur compréhensibles.</p>
+<p><b>Besoins non fonctionnels :</b> lancement par <code>docker compose up --build</code> ; API documentée ; validation dans l’interface et dans l’API ; interface en français ; aucun secret dans le dépôt.</p>
+
+<h1>3. Conception</h1>
+<h2>Architecture</h2><div class="flow"><div>Navigateur</div><span>→</span><div>Nginx<small>fichiers Angular</small></div>
+<span>/api →</span><div>API Express<small>Swagger UI</small></div><span>→</span><div>SQLite<small>volume Docker</small></div></div>
+<h2>Modèle de données</h2>
+<p>Une excursion reçoit zéro ou plusieurs réservations (relation 1–N, clé étrangère <code>excursionId</code>).</p>
+<table><thead><tr><th>Entité</th><th>Champs</th></tr></thead><tbody><tr><td>Excursion</td><td>id, titre, description, lieu, prix (TND), dureeHeures, placesMax (par date)</td></tr><tr><td>Reservation</td><td>id, excursionId, nomClient, email, date, nbPersonnes</td></tr></tbody></table>
+<h2>Règles de gestion</h2>
+<table><thead><tr><th>N°</th><th>Règle</th><th>Réponse si non respectée</th></tr></thead><tbody><tr><td>R1</td><td>L'excursion indiquée existe</td><td>400</td></tr><tr><td>R2</td><td>Nom de 2 à 100 caractères, e-mail valide</td><td>400</td></tr><tr><td>R3</td><td>Date réelle et non passée (heure de Tunis) ; une date passée inchangée reste acceptée en modification</td><td>400</td></tr><tr><td>R4</td><td>Nombre de personnes entier, au moins 1</td><td>400</td></tr><tr><td>R5</td><td>Les réservations d’une date ne dépassent pas les places de l’excursion</td><td>409</td></tr><tr><td>R6</td><td>Une excursion réservée ne peut pas être supprimée</td><td>409</td></tr><tr><td>R7</td><td>Les places ne descendent pas sous le nombre déjà réservé à une date à venir</td><td>409</td></tr></tbody></table>
+
+<h1>4. Réalisation Angular</h1>
+<h2>Composants et communication</h2>
+<p>La carte d’excursion est un composant d’affichage : elle reçoit une excursion et émet les actions. La page liste décide quoi faire. <code>input()</code> et <code>output()</code> sont les formes actuelles de <code>@Input</code> et <code>@Output</code>.</p>
+<figure><pre><code>/** Équivalent moderne de @Input() obligatoire. */
+readonly excursion = input.required&lt;Excursion&gt;();
+
+/** Équivalents modernes de @Output(). */
+readonly reserve = output&lt;Excursion&gt;();
+readonly remove = output&lt;Excursion&gt;();</code></pre><figcaption>frontend/src/app/excursions/excursion-card.ts</figcaption></figure>
+<h2>Blocs de contrôle</h2>
+<figure><pre><code>@for (excursion of filtered(); track excursion.id) {
+  &lt;app-excursion-card [excursion]=&quot;excursion&quot; (reserve)=&quot;onReserve($event)&quot; (remove)=&quot;onRemove($event)&quot; /&gt;
+} @empty {
+  &lt;p class=&quot;state&quot;&gt;
+    {{ search() ? &#x27;Aucune excursion ne correspond à la recherche.&#x27; : &#x27;Aucune excursion pour le moment.&#x27; }}
+  &lt;/p&gt;
+}</code></pre><figcaption>frontend/src/app/excursions/excursion-list.ts</figcaption></figure>
+<h2>Pipe personnalisé</h2>
+<p><code>duree</code> transforme un nombre d’heures en texte : 2.5 devient « 2 h 30 ».</p>
+<figure><pre><code>@Pipe({ name: &#x27;duree&#x27; })
+export class DureePipe implements PipeTransform {
+  transform(hours: number | null | undefined): string {
+    if (hours == null || !Number.isFinite(hours) || hours &lt;= 0) return &#x27;—&#x27;;
+
+    const totalMinutes = Math.round(hours * 60);
+    const h = Math.floor(totalMinutes / 60);
+    const minutes = totalMinutes % 60;
+
+    if (h === 0) return `${minutes} min`;
+    return minutes === 0 ? `${h} h` : `${h} h ${String(minutes).padStart(2, &#x27;0&#x27;)}`;
+  }
+}</code></pre><figcaption>frontend/src/app/shared/duree.pipe.ts</figcaption></figure>
+<h2>Services, injection de dépendances, HttpClient et Signals</h2>
+<p>Les composants n’appellent jamais HttpClient directement. Chaque service garde la liste dans un signal privé, exposé en lecture seule, et ne le modifie qu’après une réponse positive de l’API.</p>
+<figure><pre><code>create(data: ExcursionInput): Observable&lt;Excursion&gt; {
+  return this.http
+    .post&lt;Excursion&gt;(this.url, data)
+    .pipe(tap((created) =&gt; this._excursions.update((list) =&gt; [...list, created])));
+}</code></pre><figcaption>frontend/src/app/core/excursion.service.ts</figcaption></figure>
+<h2>Routage et paramètres</h2>
+<p>La route « nouvelle » précède « :id », sinon le mot serait pris pour un identifiant. Grâce à <code>withComponentInputBinding()</code>, le paramètre arrive dans une entrée du composant. Les pages sont chargées à la demande.</p>
+<figure><pre><code>// « nouvelle » doit être déclarée avant « :id », sinon elle serait prise pour un identifiant.
+{
+  path: &#x27;excursions/nouvelle&#x27;,
+  title: &#x27;Nouvelle excursion&#x27;,
+  loadComponent: () =&gt; import(&#x27;./excursions/excursion-form&#x27;).then((m) =&gt; m.ExcursionForm),
+},
+{
+  path: &#x27;excursions/:id&#x27;,
+  title: &#x27;Détail de l’excursion&#x27;,
+  loadComponent: () =&gt; import(&#x27;./excursions/excursion-detail&#x27;).then((m) =&gt; m.ExcursionDetail),
+},</code></pre><figcaption>frontend/src/app/app.routes.ts</figcaption></figure>
+<h2>Formulaires réactifs et validateurs personnalisés</h2>
+<p>Les formulaires reprennent les règles de l’API. <code>placesDisponibles</code> porte sur plusieurs champs à la fois, il est donc attaché au groupe.</p>
+<figure><pre><code>export function placesDisponibles(context: () =&gt; PlacesContext): ValidatorFn {
+  return (group: AbstractControl): ValidationErrors | null =&gt; {
+    const { excursionId, date, nbPersonnes } = group.value ?? {};
+    if (!excursionId || !date || !nbPersonnes) return null;
+
+    const restantes = placesRestantes(context(), excursionId, date);
+    if (restantes === null || nbPersonnes &lt;= restantes) return null;
+    return { placesInsuffisantes: { restantes } };
+  };
+}</code></pre><figcaption>frontend/src/app/shared/validators.ts</figcaption></figure>
+<p>Les listes arrivant après la création du formulaire, un <code>effect</code> relance la validation :</p>
+<figure><pre><code>// Les listes arrivent après la création du formulaire : on relance alors la validation.
+effect(() =&gt; {
+  this.excursionService.excursions();
+  this.reservationService.reservations();
+  this.form.updateValueAndValidity();
+});</code></pre><figcaption>frontend/src/app/reservations/reservation-form.ts</figcaption></figure>
+<h2>Interface obtenue</h2>
+<figure><img src="../docs/captures/excursions.png" alt="Liste des excursions"><figcaption>Liste des excursions</figcaption></figure>
+<figure><img src="../docs/captures/reservations.png" alt="Liste des réservations"><figcaption>Liste des réservations</figcaption></figure>
+<figure><img src="../docs/captures/formulaire.png" alt="Formulaire de réservation" style="max-height:90mm"><figcaption>Formulaire de réservation</figcaption></figure>
+
+<h1>5. API REST et Swagger UI</h1>
+<p>L’API Express propose un CRUD complet pour les deux entités, soit dix opérations. Les requêtes SQL sont paramétrées, ce qui empêche l’injection SQL. Toutes les erreurs ont la même forme : <code>{ "message", "details" }</code>. Chaque route porte un bloc <code>@openapi</code> avec description, paramètres, corps et codes de réponse (200, 201, 204, 400, 404, 409, 413, 415, 500 selon le cas).</p>
+<figure><img class="swagger" src="../docs/swagger.png" alt="Swagger UI"><figcaption>Swagger UI : http://localhost:5000/swagger</figcaption></figure>
+
+<h1>6. Tests et vérifications</h1>
+<p>Les tests unitaires utilisent Vitest. <code>HttpTestingController</code> remplace le serveur : aucun appel réseau réel.</p>
+<table><thead><tr><th>Fichier de test</th><th>Ce qui est vérifié</th></tr></thead><tbody><tr><td>excursion.service.spec.ts</td><td>GET, POST, PUT, DELETE, signals, erreurs et suppression refusée</td></tr><tr><td>excursion-card.spec.ts</td><td>affichage de l’entrée, lien de détail, émission des deux sorties</td></tr><tr><td>duree.pipe.spec.ts</td><td>formats de durée et valeurs absentes</td></tr><tr><td>validators.spec.ts</td><td>longueur, décimales, date passée, places restantes</td></tr><tr><td>app.spec.ts</td><td>liens de navigation</td></tr></tbody></table>
+<p>Résultat de la dernière exécution : <b>25 tests réussis sur 25</b>. Une erreur introduite volontairement dans le service, puis dans la carte, a bien fait échouer un test. L’API a aussi été essayée avec des requêtes valides et invalides couvrant les règles R1 à R7 (scripts d’essai non inclus dans le dépôt), et un parcours complet a été vérifié dans le navigateur, y compris l’API arrêtée.</p>
+
+<h1>7. Conteneurisation</h1>
+<table><thead><tr><th>Fichier</th><th>Rôle</th></tr></thead><tbody><tr><td>frontend/Dockerfile</td><td>deux étapes : Node construit l’application, Nginx sert les fichiers</td></tr><tr><td>frontend/nginx.conf</td><td>transmet /api à l’API et renvoie index.html pour les routes Angular</td></tr><tr><td>backend/Dockerfile</td><td>image Node 24 Alpine, dépendances de production, utilisateur non root</td></tr><tr><td>docker-compose.yml</td><td>deux services, volume des données, vérification de santé de l’API avant le démarrage du frontend</td></tr><tr><td>.dockerignore, .env.example</td><td>contexte de build réduit, aucune donnée secrète</td></tr></tbody></table>
+<p>SQLite étant un fichier géré par l’API, aucun conteneur de base de données n’est nécessaire.</p>
+<h2>Vérification réalisée le 27/11/2026</h2>
+<p>Essai sur le poste de développement (Windows, Docker 29.4.0, Docker Compose v5.1.1), à partir d’un clone neuf du dépôt local, sans fichier <code>.env</code> :</p>
+<ul><li><code>docker compose build --no-cache</code> puis <code>docker compose up --build</code> (en arrière-plan) : l’API devient « healthy », puis le frontend démarre ;</li>
+<li>à travers Nginx : application, rafraîchissement de routes profondes, CRUD des deux entités et refus attendus (400 et 409) ; Swagger UI sur le port 5000 : 17 contrôles réussis sur 17 ;</li>
+<li>après suppression puis recréation des conteneurs, les données du volume sont conservées (3 contrôles réussis sur 3) ;</li>
+<li>l’API s’exécute avec l’utilisateur non root <code>node</code> ; images : environ 93 Mo (frontend) et 306 Mo (API).</li></ul>
+<p>Le démarrage n’a pas encore été essayé sur une autre machine ni à partir du dépôt GitHub.</p>
+
+<h1>8. Gestion de projet</h1>
+<p>Chaque fonctionnalité a sa branche <code>feature/…</code>. Le tableau ci-dessous reprend l’historique réel au moment de la génération du rapport : 12 commits répartis sur 1 jour(s). La plus grande partie de la réalisation a été concentrée sur une courte période.</p>
+<table><thead><tr><th>Date</th><th>Commit</th></tr></thead><tbody><tr><td>2026-11-27</td><td>chore: structure initiale du projet</td></tr><tr><td>2026-11-27</td><td>chore: normaliser les fins de ligne en LF</td></tr><tr><td>2026-11-27</td><td>feat(api): CRUD des excursions documenté avec Swagger</td></tr><tr><td>2026-11-27</td><td>docs: cahier des charges, conception et maquettes</td></tr><tr><td>2026-11-27</td><td>feat(api): CRUD des réservations avec règles de gestion R1 à R7</td></tr><tr><td>2026-11-27</td><td>feat(front): socle Angular, modèles, services HttpClient et tests du service</td></tr><tr><td>2026-11-27</td><td>feat(front): pages des excursions, carte réutilisable, pipe de durée et validateurs</td></tr><tr><td>2026-11-27</td><td>feat(front): CRUD des réservations avec validateurs de date et de places</td></tr><tr><td>2026-11-27</td><td>fix(front): ne pas afficher un formulaire vide si l&#x27;élément à modifier est introuvable</td></tr><tr><td>2026-11-27</td><td>feat(docker): Dockerfiles, nginx, docker-compose et fichier d&#x27;exemple</td></tr><tr><td>2026-11-27</td><td>docs: README final et captures de l&#x27;application et de Swagger</td></tr><tr><td>2026-11-27</td><td>docs: rapport et support de soutenance</td></tr></tbody></table>
+<div class="box"><span class="todo">À compléter</span> avec des captures réelles du tableau Kanban, des issues et des Pull Requests.</div>
+
+<h1>9. Difficultés techniques et solutions</h1>
+<table><thead><tr><th>Difficulté</th><th>Solution appliquée</th></tr></thead><tbody><tr><td>La validation des places dépend de données reçues après la création du formulaire</td><td>un effect appelle updateValueAndValidity() quand les listes changent</td></tr><tr><td>En modification, les places de la réservation seraient comptées deux fois</td><td>son identifiant est exclu du total, dans l’interface et dans l’API</td></tr><tr><td>La date du jour diffère selon le fuseau du serveur</td><td>le jour est calculé pour le fuseau Africa/Tunis des deux côtés</td></tr><tr><td>Une adresse comme excursions/nouvelle pourrait être lue comme un identifiant</td><td>la route fixe est déclarée avant la route paramétrée</td></tr><tr><td>Le formulaire de modification restait affiché pour un élément inexistant</td><td>un état loadFailed affiche seulement le message et le retour</td></tr></tbody></table>
+<div class="box"><b>Bilan personnel :</b> <span class="todo">[à rédiger : ce que vous avez compris, ce qui a été difficile pour vous]</span></div>
+
+<h1>10. Limites et perspectives</h1>
+<ul><li>Pas d’authentification : ajouter un login, des guards et un interceptor.</li><li>Pas de pagination.</li><li>SQLite convient à une seule instance de l’API.</li><li>Les tests de l’API pourraient être ajoutés au dépôt.</li></ul>
+
+<h1>11. Conclusion</h1>
+<p>L’application met en œuvre les principes Angular demandés, consomme une API REST documentée comportant deux entités liées avec un CRUD complet, et fournit la configuration nécessaire à son déploiement avec Docker, dont le démarrage a été vérifié sur le poste de développement.</p>
+
+<h1>12. Sources et assistance</h1>
+<ul><li>Documentation : angular.dev, expressjs.com, nodejs.org (node:sqlite), docs.docker.com, dépôts de swagger-jsdoc et swagger-ui-express.</li>
+<li><b>Assistant IA (Claude Code)</b> : il a écrit la majeure partie du code, des tests, de la configuration Docker et de ce rapport, puis a exécuté les vérifications décrites.</li>
+<li>Skills tierces utilisées par l’assistant : github.com/angular/skills et github.com/docker/skills.</li></ul>
+</body></html>
