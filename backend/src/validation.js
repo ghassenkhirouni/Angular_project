@@ -1,3 +1,5 @@
+import { isRealDate } from './dates.js';
+
 /** Erreur qui porte un code HTTP ; elle est transformée en réponse JSON dans app.js. */
 export class HttpError extends Error {
   constructor(status, message, details = []) {
@@ -56,4 +58,24 @@ export function validateExcursion(body = {}) {
     dureeHeures,
     placesMax,
   };
+}
+
+/** Contrôle la forme des champs d'une réservation (les règles liées à la base sont dans la route). */
+export function validateReservation(body = {}) {
+  const { excursionId, nomClient, email, date, nbPersonnes } = body;
+  const details = [];
+
+  if (!Number.isInteger(excursionId) || excursionId < 1) details.push('excursionId : entier positif');
+  if (!isText(nomClient, 2, 100)) details.push('nomClient : texte de 2 à 100 caractères');
+  if (!isText(email, 5, 150) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+    details.push('email : adresse e-mail valide');
+  }
+  if (!isRealDate(date)) details.push('date : date réelle au format AAAA-MM-JJ');
+  if (!Number.isInteger(nbPersonnes) || nbPersonnes < 1 || nbPersonnes > 100) {
+    details.push('nbPersonnes : entier de 1 à 100');
+  }
+
+  if (details.length) throw new HttpError(400, 'Données invalides', details);
+
+  return { excursionId, nomClient: nomClient.trim(), email: email.trim(), date, nbPersonnes };
 }

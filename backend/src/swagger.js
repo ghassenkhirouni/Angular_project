@@ -20,6 +20,14 @@ const excursionFields = {
   placesMax: { type: 'integer', minimum: 1, maximum: 100, example: 12 },
 };
 
+const reservationFields = {
+  excursionId: { type: 'integer', minimum: 1, example: 1 },
+  nomClient: { type: 'string', minLength: 2, maxLength: 100, example: 'Client Exemple' },
+  email: { type: 'string', format: 'email', maxLength: 150, example: 'client@example.com' },
+  date: { type: 'string', format: 'date', description: 'AAAA-MM-JJ, non passée', example: '2027-06-15' },
+  nbPersonnes: { type: 'integer', minimum: 1, maximum: 100, example: 2 },
+};
+
 export const swaggerSpec = swaggerJsdoc({
   definition: {
     openapi: '3.0.3',
@@ -29,7 +37,10 @@ export const swaggerSpec = swaggerJsdoc({
       description: 'Gestion des excursions et des réservations touristiques à Djerba.',
     },
     servers: [{ url: '/' }],
-    tags: [{ name: 'Excursions', description: 'Catalogue des excursions' }],
+    tags: [
+      { name: 'Excursions', description: 'Catalogue des excursions' },
+      { name: 'Réservations', description: 'Réservations des excursions' },
+    ],
     components: {
       parameters: {
         Id: {
@@ -52,6 +63,20 @@ export const swaggerSpec = swaggerJsdoc({
           required: ['id', ...Object.keys(excursionFields)],
           properties: { id: { type: 'integer', example: 1 }, ...excursionFields },
         },
+        ReservationInput: {
+          type: 'object',
+          required: Object.keys(reservationFields),
+          properties: reservationFields,
+        },
+        Reservation: {
+          type: 'object',
+          required: ['id', ...Object.keys(reservationFields), 'excursionTitre'],
+          properties: {
+            id: { type: 'integer', example: 1 },
+            ...reservationFields,
+            excursionTitre: { type: 'string', example: 'Île aux flamants roses' },
+          },
+        },
         Erreur: {
           type: 'object',
           required: ['message', 'details'],
@@ -67,6 +92,10 @@ export const swaggerSpec = swaggerJsdoc({
           details: ['prix : nombre de 0 à 10000, avec 3 décimales au maximum'],
         }),
         NotFound: errorResponse('Ressource introuvable', { message: 'Excursion introuvable', details: [] }),
+        Conflict: errorResponse('Conflit avec les données existantes', {
+          message: 'Places insuffisantes',
+          details: ['3 place(s) disponible(s) le 2027-06-15'],
+        }),
         PayloadTooLarge: errorResponse('Corps de requête trop volumineux (plus de 100 Ko)', {
           message: 'Requête trop volumineuse',
           details: [],

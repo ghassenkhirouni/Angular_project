@@ -1,6 +1,6 @@
 # Conception
 
-> Version de travail. **Réalisé** : API des excursions. **Prévu** : tout le reste.
+> Les règles et les choix ci-dessous sont ceux appliqués dans le code.
 
 ## 1. Architecture
 
@@ -38,21 +38,21 @@ erDiagram
   }
 ```
 
-## 3. Règles de gestion des réservations (proposition, avant développement)
+## 3. Règles de gestion des réservations 
 
 | N° | Règle | Réponse de l'API si elle n'est pas respectée |
 |---|---|---|
 | R1 | L'excursion indiquée existe | 400 |
 | R2 | `nomClient` : 2 à 100 caractères ; `email` au bon format | 400 |
-| R3 | `date` est une date réelle, au format `AAAA-MM-JJ`, aujourd'hui ou plus tard | 400 |
+| R3 | `date` est une date réelle, au format `AAAA-MM-JJ`, aujourd'hui ou plus tard (heure de Tunis). En modification, une date passée est acceptée si elle ne change pas | 400 |
 | R4 | `nbPersonnes` est un entier d'au moins 1 | 400 |
 | R5 | Pour une excursion et une date, la somme des personnes ne dépasse pas `placesMax` | 409 |
 | R6 | Une excursion qui a des réservations ne peut pas être supprimée | 409 |
-| R7 | `placesMax` ne peut pas descendre sous le nombre de places déjà réservées à une date | 409 |
+| R7 | `placesMax` ne peut pas descendre sous le nombre de places déjà réservées à une date à venir | 409 |
 
 Pour R5, la modification d'une réservation ne doit pas compter ses propres places deux fois.
 
-R6 et R7 modifieront aussi les routes `DELETE` et `PUT` des excursions, ainsi que leur documentation.
+R6 et R7 s'appliquent aux routes `DELETE` et `PUT` des excursions.
 
 ## 4. API
 
@@ -63,13 +63,13 @@ Format d'erreur commun : `{ "message": "...", "details": [] }`.
 | GET | `/api/excursions` | Liste | 200, 500 | Réalisé |
 | GET | `/api/excursions/{id}` | Détail | 200, 400, 404, 500 | Réalisé |
 | POST | `/api/excursions` | Création | 201, 400, 413, 415, 500 | Réalisé |
-| PUT | `/api/excursions/{id}` | Modification | 200, 400, 404, 413, 415, 500 | Réalisé (R7 à ajouter) |
-| DELETE | `/api/excursions/{id}` | Suppression | 204, 400, 404, 500 | Réalisé (R6 à ajouter) |
-| GET | `/api/reservations` | Liste | 200, 500 | Prévu |
-| GET | `/api/reservations/{id}` | Détail | 200, 400, 404, 500 | Prévu |
-| POST | `/api/reservations` | Création | 201, 400, 409, 413, 415, 500 | Prévu |
-| PUT | `/api/reservations/{id}` | Modification | 200, 400, 404, 409, 413, 415, 500 | Prévu |
-| DELETE | `/api/reservations/{id}` | Suppression | 204, 400, 404, 500 | Prévu |
+| PUT | `/api/excursions/{id}` | Modification | 200, 400, 404, 409, 413, 415, 500 | Réalisé |
+| DELETE | `/api/excursions/{id}` | Suppression | 204, 400, 404, 409, 500 | Réalisé |
+| GET | `/api/reservations` | Liste | 200, 500 | Réalisé |
+| GET | `/api/reservations/{id}` | Détail | 200, 400, 404, 500 | Réalisé |
+| POST | `/api/reservations` | Création | 201, 400, 409, 413, 415, 500 | Réalisé |
+| PUT | `/api/reservations/{id}` | Modification | 200, 400, 404, 409, 413, 415, 500 | Réalisé |
+| DELETE | `/api/reservations/{id}` | Suppression | 204, 400, 404, 500 | Réalisé |
 
 ## 5. Frontend prévu
 
