@@ -1,0 +1,80 @@
+<section class="page-head">
+  <div class="container">
+    <p class="eyebrow">Carte</p>
+    <h1>La Tunisie en un coup d’œil</h1>
+    <p>Du nord verdoyant aux dunes du Sahara : repérez les grandes zones touristiques, avec un zoom sur l’île de Djerba.</p>
+  </div>
+</section>
+
+<section class="container section section--tight tmap">
+  <div class="tmap__map-wrap">
+    <div #map class="tmap__map" role="application" aria-label="Carte interactive de la Tunisie"></div>
+    <div class="tmap__actions">
+      <button type="button" class="chip" (click)="showAll()">🗺️ Toute la Tunisie</button>
+      <button type="button" class="chip chip--on" (click)="select(zones[0])">🏝️ Zoom sur Djerba</button>
+    </div>
+    <p class="muted tmap__hint">Cliquez sur un point rouge pour voir ses photos et vidéos. Cliquez sur la carte pour activer le zoom à la molette.</p>
+  </div>
+
+  <aside class="tmap__panel">
+    @let zone = selected();
+    <article class="tmap__detail" [class.tmap__detail--featured]="zone.featured">
+      <p class="eyebrow">
+        {{ zone.region }}
+        @if (zone.featured) { · Coup de cœur }
+        @if (zone.unesco) { · UNESCO }
+      </p>
+      <h2>{{ zone.name }}</h2>
+      <p class="tmap__tagline">{{ zone.tagline }}</p>
+      <p>{{ zone.description }}</p>
+
+      <h3>À voir</h3>
+      <ul class="tmap__list">
+        @for (h of zone.highlights; track h) {
+          <li>{{ h }}</li>
+        }
+      </ul>
+
+      @if (zone.points; as points) {
+        <h3>Sur la carte</h3>
+        <div class="chips">
+          @for (p of points; track p.name; let i = $index) {
+            <button type="button" class="chip" (click)="focusPoint(i)">📍 {{ p.name }}</button>
+          }
+        </div>
+      }
+
+      @if (zone.access) {
+        <h3>Comment y aller</h3>
+        <p>{{ zone.access }}</p>
+      }
+
+      @if (zone.id === 'djerba') {
+        <a routerLink="/destinations/djerba" class="btn btn--primary tmap__more">Découvrir Djerba →</a>
+        <a routerLink="/budget-djerba" class="link-arrow tmap__more">💬 Estimer mon budget</a>
+      }
+    </article>
+
+    <div class="tmap__zones">
+      <h3>Toutes les zones</h3>
+      @for (region of regions; track region) {
+        <p class="tmap__region">{{ region }}</p>
+        <div class="chips">
+          @for (z of zonesOf(region); track z.id) {
+            <button
+              type="button"
+              class="chip"
+              [class.chip--on]="z.id === zone.id"
+              [attr.aria-pressed]="z.id === zone.id"
+              (click)="select(z)"
+            >
+              {{ z.name }}
+            </button>
+          }
+        </div>
+      }
+    </div>
+  </aside>
+</section>
+
+<app-point-dialog />

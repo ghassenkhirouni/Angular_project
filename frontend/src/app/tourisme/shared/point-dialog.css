@@ -1,0 +1,90 @@
+.pd {
+  width: min(860px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-lg);
+  overflow: auto;
+}
+
+.pd::backdrop { background: rgba(8, 37, 77, 0.65); backdrop-filter: blur(2px); }
+
+.pd__inner { padding: 24px 24px 28px; }
+
+.pd__head { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; margin-bottom: 16px; }
+.pd__head h2 { margin: 0 0 6px; font-size: clamp(1.4rem, 3vw, 1.9rem); }
+.pd__head p { margin: 0; color: var(--text-soft); }
+
+.pd__close {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 1rem;
+  cursor: pointer;
+}
+.pd__close:hover { background: var(--red-soft); color: var(--red); }
+
+.pd__stage { position: relative; margin: 0; border-radius: 12px; overflow: hidden; background: #0b1b2e; }
+.pd__stage > img { width: 100%; height: min(52vh, 460px); object-fit: contain; display: block; }
+
+.pd__stage figcaption {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 28px 14px 10px;
+  font-size: 0.8rem;
+  color: #fff;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.7), transparent);
+}
+
+.pd__nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--blue-dark);
+  font-size: 1.8rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.pd__nav--prev { left: 10px; }
+.pd__nav--next { right: 10px; }
+
+.pd__thumbs { display: flex; gap: 8px; margin-top: 10px; overflow-x: auto; padding-bottom: 4px; }
+.pd__thumbs button {
+  flex: none;
+  width: 84px;
+  height: 58px;
+  padding: 0;
+  border: 3px solid transparent;
+  border-radius: 8px;
+  overflow: hidden;
+  background: none;
+  cursor: pointer;
+  opacity: 0.7;
+}
+.pd__thumbs button.on { border-color: var(--red); opacity: 1; }
+.pd__thumbs img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.pd h3 { margin: 24px 0 10px; font-size: 1.15rem; }
+.pd__video { width: 100%; max-height: 52vh; border-radius: 12px; background: #000; display: block; }
+.pd__credit { margin: 6px 0 0; font-size: 0.8rem; color: var(--text-soft); }
+
+.pd__links { display: flex; flex-wrap: wrap; gap: 12px 24px; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border); }
+.pd__links a { font-weight: 600; text-decoration: none; }
+.pd__links a:hover { text-decoration: underline; }
+
+@media (max-width: 560px) {
+  .pd__inner { padding: 16px; }
+  .pd__stage > img { height: 36vh; }
+}
