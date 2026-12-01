@@ -1,0 +1,122 @@
+<section class="hero" [style.background-image]="'url(' + images.hero + ')'">
+  <div class="hero__overlay"></div>
+  <div class="container hero__content">
+    <p class="eyebrow">Tunisie · Méditerranée</p>
+    <h1>Tunis,<br />la Méditerranée en bleu et blanc</h1>
+    <p class="hero__lead">
+      Médina millénaire, ruines de Carthage, villages perchés et plages dorées :
+      découvrez une capitale où trois mille ans d’histoire rencontrent la douceur de vivre.
+    </p>
+    <div class="hero__actions">
+      <a routerLink="/sites" class="btn btn--primary">Explorer les sites</a>
+      <a routerLink="/infos" class="btn btn--ghost">Préparer mon voyage</a>
+    </div>
+  </div>
+</section>
+
+<section class="stats">
+  <div class="container stats__grid">
+    @for (stat of stats; track stat.label) {
+      <div class="stat">
+        <strong>{{ stat.value }}</strong>
+        <span>{{ stat.label }}</span>
+      </div>
+    }
+  </div>
+</section>
+
+<section class="section container">
+  <div class="section__head">
+    <div>
+      <p class="eyebrow">Incontournables</p>
+      <h2>Les lieux à ne pas manquer</h2>
+    </div>
+    <a routerLink="/sites" class="link-arrow">Tous les sites →</a>
+  </div>
+  <div class="grid grid--4">
+    @for (site of featured; track site.id) {
+      <app-site-card [site]="site" />
+    }
+  </div>
+</section>
+
+<section class="section section--sand">
+  <div class="container">
+    <p class="eyebrow center">Pourquoi Tunis ?</p>
+    <h2 class="center">Une destination aux mille facettes</h2>
+    <div class="grid grid--4 reasons">
+      @for (r of reasons; track r.title) {
+        <div class="reason">
+          <span class="reason__icon">{{ r.icon }}</span>
+          <h3>{{ r.title }}</h3>
+          <p>{{ r.text }}</p>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<section class="section container">
+  <div class="split">
+    <div>
+      <p class="eyebrow">Itinéraire suggéré</p>
+      <h2>Tunis en 3 jours</h2>
+      <ol class="timeline">
+        @for (step of itinerary; track step.day) {
+          <li>
+            <span class="timeline__day">{{ step.day }}</span>
+            <h3>{{ step.title }}</h3>
+            <p>{{ step.text }}</p>
+          </li>
+        }
+      </ol>
+    </div>
+    <img class="split__img" [src]="images.panorama" alt="Panorama de Tunis" loading="lazy" />
+  </div>
+</section>
+
+<section class="section section--sand">
+  <div class="container">
+    <div class="section__head">
+      <div>
+        <p class="eyebrow">Saveurs</p>
+        <h2>Goûtez Tunis</h2>
+      </div>
+      <a routerLink="/gastronomie" class="link-arrow">Toute la gastronomie →</a>
+    </div>
+    <div class="grid grid--2">
+      @for (dish of dishes; track dish.name) {
+        <figure class="dish">
+          <img [src]="dish.image" [alt]="dish.name" loading="lazy" />
+          <figcaption>
+            <h3>{{ dish.name }}</h3>
+            <p>{{ dish.description }}</p>
+          </figcaption>
+        </figure>
+      }
+    </div>
+  </div>
+</section>
+
+<section class="section container">
+  <a routerLink="/destinations/djerba" class="escape">
+    <div>
+      <p class="eyebrow">Au-delà de Tunis</p>
+      <h2>Cap sur Djerba, l’île des rêves</h2>
+      <p>Plages, villages blancs et street art : découvrez notre destination coup de cœur et la carte des grandes zones touristiques.</p>
+    </div>
+    <span class="btn btn--primary">Découvrir Djerba →</span>
+  </a>
+</section>
+
+<section class="cta" [style.background-image]="'url(' + images.sunset + ')'">
+  <div class="cta__overlay"></div>
+  <div class="container cta__content">
+    <h2>Votre voyage commence ici</h2>
+    <p>Composez votre liste de sites favoris et contactez-nous pour organiser votre séjour.</p>
+    <div class="hero__actions">
+      <a routerLink="/mon-voyage" class="btn btn--primary">♥ Mon voyage</a>
+      <a routerLink="/contact" class="btn btn--ghost">Nous écrire</a>
+    </div>
+  </div>
+</section>
