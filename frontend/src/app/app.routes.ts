@@ -20,6 +20,11 @@ export const routes: Routes = [
     loadComponent: () => import('./tourisme/pages/site-detail').then((m) => m.SiteDetail),
   },
   {
+    path: 'gastronomie',
+    title: 'Gastronomie',
+    loadComponent: () => import('./tourisme/pages/gastronomy').then((m) => m.Gastronomy),
+  },
+  {
     path: 'mon-voyage',
     title: 'Mon voyage',
     loadComponent: () => import('./tourisme/pages/my-trip').then((m) => m.MyTrip),
