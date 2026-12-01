@@ -1,0 +1,136 @@
+<section class="page-head">
+  <div class="container">
+    <p class="eyebrow">Assistant</p>
+    <h1>Estimez votre budget pour Djerba</h1>
+    <p>Répondez à quelques questions : l’assistant calcule une estimation détaillée de votre séjour.</p>
+  </div>
+</section>
+
+<section class="container section section--tight bd">
+  <div class="chat" role="region" aria-label="Assistant budget Djerba">
+    <div class="chat__bar" [attr.aria-hidden]="true">
+      <div class="chat__progress"><span [style.width.%]="finished() ? 100 : progress()"></span></div>
+    </div>
+
+    <div #scroller class="chat__messages" aria-live="polite">
+      @for (m of messages(); track $index) {
+        @if (m.text) {
+          <div class="msg" [class.msg--user]="m.from === 'user'">{{ m.text }}</div>
+        }
+        @if (m.result; as r) {
+          <article class="result">
+            <p class="result__label">Budget estimé · {{ r.seasonName }}</p>
+            <p class="result__total">{{ fmt(r.total) }} TND</p>
+            <p class="result__eur">≈ {{ fmt(r.total / eurRate) }} € · fourchette réaliste : {{ fmt(r.low) }} – {{ fmt(r.high) }} TND</p>
+
+            <div class="result__kpis">
+              <div><strong>{{ fmt(r.perPerson) }} TND</strong><span>par personne</span></div>
+              <div><strong>{{ fmt(r.perDay) }} TND</strong><span>par jour</span></div>
+            </div>
+
+            <table class="result__table">
+              <caption class="sr-only">Détail du budget</caption>
+              <tbody>
+                @for (l of r.lines; track l.label) {
+                  <tr>
+                    <th scope="row">{{ l.label }}<small>{{ l.detail }}</small></th>
+                    <td>{{ fmt(l.amount) }}</td>
+                  </tr>
+                }
+                <tr>
+                  <th scope="row">Imprévus (10 %)<small>souvenirs, pourboires, petits extras</small></th>
+                  <td>{{ fmt(r.contingency) }}</td>
+                </tr>
+                <tr class="result__sum">
+                  <th scope="row">Total</th>
+                  <td>{{ fmt(r.total) }} TND</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <h3>Pour économiser</h3>
+            <ul>
+              @for (t of r.tips; track t) {
+                <li>{{ t }}</li>
+              }
+            </ul>
+
+            <p class="result__note">
+              Estimation indicative basée sur des prix moyens : les tarifs réels varient selon les dates, l’hôtel et la compagnie aérienne.
+            </p>
+            <div class="result__actions">
+              <button type="button" class="btn btn--primary" (click)="restart()">↻ Refaire une estimation</button>
+              <a routerLink="/contact" class="btn btn--outline">Demander de l’aide</a>
+            </div>
+          </article>
+        }
+      }
+      @if (typing()) {
+        <div class="msg typing" aria-label="L’assistant écrit"><span></span><span></span><span></span></div>
+      }
+    </div>
+
+    @if (step(); as s) {
+      @if (!typing()) {
+        <div class="chat__input">
+          @switch (s.type) {
+            @case ('number') {
+              <div class="stepper">
+                <button type="button" (click)="setNumber(-1)" [disabled]="number() <= s.min" aria-label="Moins">−</button>
+                <input
+                  type="number"
+                  [min]="s.min"
+                  [max]="s.max"
+                  [value]="number()"
+                  (input)="onNumberInput($any($event.target).value)"
+                  (keydown.enter)="submitNumber()"
+                  [attr.aria-label]="s.unit"
+                />
+                <button type="button" (click)="setNumber(1)" [disabled]="number() >= s.max" aria-label="Plus">+</button>
+                <span class="stepper__unit">{{ s.unit }}</span>
+                <button type="button" class="btn btn--primary" (click)="submitNumber()">Valider</button>
+              </div>
+            }
+            @case ('choice') {
+              <div class="options" [class.options--grid]="s.id === 'month'">
+                @for (o of s.options; track o.value) {
+                  <button type="button" class="opt" (click)="answer(o.value)">
+                    <span>{{ o.label }}</span>
+                    @if (o.hint) {
+                      <small>{{ o.hint }}</small>
+                    }
+                  </button>
+                }
+              </div>
+            }
+            @case ('multi') {
+              <div class="options">
+                @for (o of s.options; track o.value) {
+                  <button type="button" class="opt" [class.opt--on]="selected().includes(o.value)" [attr.aria-pressed]="selected().includes(o.value)" (click)="toggle(o.value)">
+                    <span>{{ selected().includes(o.value) ? '✓ ' : '' }}{{ o.label }}</span>
+                    @if (o.hint) {
+                      <small>{{ o.hint }}</small>
+                    }
+                  </button>
+                }
+              </div>
+              <button type="button" class="btn btn--primary chat__submit" (click)="submitMulti()">
+                {{ selected().length ? 'Calculer mon budget' : 'Calculer sans activité' }}
+              </button>
+            }
+          }
+        </div>
+      }
+    }
+  </div>
+
+  <aside class="side">
+    <h2>Comment ça marche ?</h2>
+    <p>
+      L’assistant additionne cinq postes : voyage, hébergement, repas, déplacements et activités, puis ajoute 10 % d’imprévus.
+      Les mois d’été sont majorés.
+    </p>
+    <p class="muted">Aucune donnée n’est envoyée : le calcul se fait dans votre navigateur.</p>
+    <a routerLink="/destinations/djerba" class="link-arrow">Découvrir Djerba →</a>
+  </aside>
+</section>
