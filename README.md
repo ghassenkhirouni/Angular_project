@@ -1,4 +1,6 @@
-# Excursions et réservations touristiques à Djerba
+# Visit Tunisia — excursions et réservations à Djerba
+
+**Visit Tunisia** fait découvrir la Tunisie (carte, sites, gastronomie, agenda, infos pratiques). **Djerba** en est une destination : une fois à Djerba, un menu dédié donne accès aux excursions, aux réservations et à l'estimation du budget.
 
 Projet individuel du module Développement Angular : une application Angular connectée à une API REST documentée avec Swagger UI, pour gérer des excursions et leurs réservations.
 
@@ -31,6 +33,7 @@ Pour changer un port, copiez `.env.example` en `.env`. Si vous changez le port d
 **Découvrir puis réserver**
 
 - Carte de la Tunisie (`/carte`) : choisir Djerba affiche les excursions à réserver ; chaque point rouge ouvre photos, vidéo éventuelle et les excursions liées à ce lieu
+- Une page par destination de la carte (`/destinations/:id`, par exemple `/destinations/kairouan`) : descriptif, carte des lieux, photos avec leur auteur, conseils de voyage ; elle propose les excursions réservables qui citent un de ses lieux (à Djerba, pour l'instant)
 - Page Djerba avec réservation, assistant d'estimation du budget (`/budget-djerba`, prix indicatifs)
 - Pages sur la Tunisie : accueil, sites à visiter et favoris, gastronomie, agenda, infos pratiques, contact (démonstration : rien n'est envoyé)
 
@@ -118,6 +121,7 @@ frontend/       application Angular, Nginx et son Dockerfile
 docs/           cahier des charges, conception, maquettes, captures
 rapport/        rapport (PDF et source HTML)
 presentation/   support de soutenance (PDF et source HTML)
+.agents/        skills des assistants de code (voir .agents/README.md)
 docker-compose.yml, .env.example
 ```
 
@@ -128,6 +132,7 @@ Documents : [cahier des charges](docs/cahier-des-charges.md) · [conception](doc
 - Pas d'authentification : toute personne qui accède à l'application peut tout modifier et lire les réservations. N'utiliser que des données fictives.
 - Pas de pagination.
 - Les pages de découverte ont leurs contenus dans le code (`tourisme/core/`), pas dans l'API.
+- Les coordonnées des lieux des destinations autres que Djerba sont approximatives, et seules les excursions de Djerba existent dans les données d'exemple.
 - Un point de la carte est relié à une excursion par son lieu ou par le texte de l'excursion.
 - Sur l'accueil, la liste des sites et la page Djerba, l'auteur de chaque photo n'est pas encore affiché (à ajouter pour respecter les licences).
 - La provenance et les droits des photos locales de `public/images/gastronomie/` restent à préciser.
@@ -140,5 +145,5 @@ Documents : [cahier des charges](docs/cahier-des-charges.md) · [conception](doc
 - Photos de gastronomie du dossier local : ajoutées par l'auteur, provenance à préciser.
 - Documentation et bibliothèques : [Angular](https://angular.dev), [Express](https://expressjs.com/), [cors](https://github.com/expressjs/cors), [swagger-jsdoc](https://github.com/Surnet/swagger-jsdoc), [swagger-ui-express](https://github.com/scottie1984/swagger-ui-express), [Node.js `node:sqlite`](https://nodejs.org/api/sqlite.html), [Docker](https://docs.docker.com/).
 - **Assistant IA (Claude Code)** : il a écrit la majeure partie du code, des tests, de la configuration Docker et des documents, puis a exécuté les vérifications.
-- Skills tierces utilisées par l'assistant : [angular/skills](https://github.com/angular/skills) et [docker/skills](https://github.com/docker/skills).
+- Skills tierces utilisées par l'assistant : [angular/skills](https://github.com/angular/skills) et [docker/skills](https://github.com/docker/skills). Elles sont copiées avec les skills propres au projet dans [`.agents/`](.agents/README.md).
 - Les données d'exemple (excursions, prix, clients) et le barème du budget sont fictifs ou indicatifs.
