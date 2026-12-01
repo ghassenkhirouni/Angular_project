@@ -1,0 +1,49 @@
+<div class="header">
+  <div class="container header__inner">
+    <a routerLink="/" class="logo" (click)="closeMenus()">
+      <span class="logo__mark">☀</span> Visit <strong>Tunisia</strong>
+    </a>
+
+    <button
+      type="button"
+      class="burger"
+      (click)="open.set(!open())"
+      [attr.aria-expanded]="open()"
+      aria-controls="main-nav"
+      aria-label="Menu"
+    >
+      <span></span><span></span><span></span>
+    </button>
+
+    <nav id="main-nav" class="nav" [class.nav--open]="open()" aria-label="Navigation principale">
+      @for (link of links; track link.path) {
+        <a [routerLink]="link.path" [class.active]="isActive(link.path)" (click)="closeMenus()">{{ link.label }}</a>
+      }
+      <details #more class="more">
+        <summary>Découvrir ▾</summary>
+        <div class="more__list">
+          @for (link of moreLinks; track link.path) {
+            <a [routerLink]="link.path" routerLinkActive="active" (click)="closeMenus()">{{ link.label }}</a>
+          }
+        </div>
+      </details>
+      <a routerLink="/mon-voyage" routerLinkActive="active" class="nav__trip" (click)="closeMenus()">
+        ♥ Mon voyage
+        @if (favorites.count()) {
+          <span class="count">{{ favorites.count() }}</span>
+        }
+      </a>
+    </nav>
+  </div>
+</div>
+
+@if (inDjerba()) {
+  <nav class="djerba-nav" aria-label="Djerba">
+    <div class="container djerba-nav__inner">
+      <span class="djerba-nav__label">Djerba</span>
+      @for (link of djerbaLinks; track link.path) {
+        <a [routerLink]="link.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: false }">{{ link.label }}</a>
+      }
+    </div>
+  </nav>
+}
