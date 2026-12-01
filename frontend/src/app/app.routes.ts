@@ -10,6 +10,11 @@ export const routes: Routes = [
     loadComponent: () => import('./tourisme/pages/home/home').then((m) => m.Home),
   },
   {
+    path: 'carte',
+    title: 'Carte de la Tunisie',
+    loadComponent: () => import('./tourisme/pages/map/map').then((m) => m.TunisiaMap),
+  },
+  {
     path: 'sites',
     title: 'À visiter',
     loadComponent: () => import('./tourisme/pages/sites').then((m) => m.Sites),
