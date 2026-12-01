@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { today } from '../dates.js';
 import { db } from '../db.js';
 import { HttpError, parseId, requireJson, validateExcursion } from '../validation.js';
 
@@ -112,6 +113,7 @@ excursionsRouter.post('/', requireJson, (req, res) => {
  *             schema: { $ref: '#/components/schemas/Excursion' }
  *       400: { $ref: '#/components/responses/BadRequest' }
  *       404: { $ref: '#/components/responses/NotFound' }
+ *       409: { $ref: '#/components/responses/Conflict' }
  *       413: { $ref: '#/components/responses/PayloadTooLarge' }
  *       415: { $ref: '#/components/responses/UnsupportedMediaType' }
  *       500: { $ref: '#/components/responses/ServerError' }
@@ -119,6 +121,20 @@ excursionsRouter.post('/', requireJson, (req, res) => {
 excursionsRouter.put('/:id', requireJson, (req, res) => {
   const { id } = findExcursion(parseId(req.params.id));
   const data = validateExcursion(req.body);
+
+  // R7 : le nombre de places ne peut pas passer sous ce qui est déjà réservé à une date à venir.
+  const busiest = db
+    .prepare(
+      `SELECT date, SUM(nbPersonnes) AS reserved FROM reservations
+       WHERE excursionId = ? AND date >= ? GROUP BY date ORDER BY reserved DESC LIMIT 1`,
+    )
+    .get(id, today());
+  if (busiest && data.placesMax < busiest.reserved) {
+    throw new HttpError(409, 'Nombre de places trop faible', [
+      `${busiest.reserved} place(s) déjà réservée(s) le ${busiest.date}`,
+    ]);
+  }
+
   db.prepare(
     'UPDATE excursions SET titre = ?, description = ?, lieu = ?, prix = ?, dureeHeures = ?, placesMax = ? WHERE id = ?',
   ).run(data.titre, data.description, data.lieu, data.prix, data.dureeHeures, data.placesMax, id);
@@ -132,7 +148,7 @@ excursionsRouter.put('/:id', requireJson, (req, res) => {
  *   delete:
  *     tags: [Excursions]
  *     summary: Supprimer une excursion
- *     description: Supprime définitivement l'excursion.
+ *     description: Supprime définitivement l'excursion. Refusé si elle possède des réservations.
  *     parameters:
  *       - { $ref: '#/components/parameters/Id' }
  *     responses:
@@ -140,10 +156,16 @@ excursionsRouter.put('/:id', requireJson, (req, res) => {
  *         description: Excursion supprimée (aucun contenu)
  *       400: { $ref: '#/components/responses/BadRequest' }
  *       404: { $ref: '#/components/responses/NotFound' }
+ *       409: { $ref: '#/components/responses/Conflict' }
  *       500: { $ref: '#/components/responses/ServerError' }
  */
 excursionsRouter.delete('/:id', (req, res) => {
   const { id } = findExcursion(parseId(req.params.id));
+  // R6 : une excursion réservée ne peut pas être supprimée.
+  const { total } = db.prepare('SELECT COUNT(*) AS total FROM reservations WHERE excursionId = ?').get(id);
+  if (total > 0) {
+    throw new HttpError(409, 'Suppression impossible', [`Cette excursion possède ${total} réservation(s)`]);
+  }
   db.prepare('DELETE FROM excursions WHERE id = ?').run(id);
   res.status(204).end();
 });

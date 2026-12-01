@@ -2,6 +2,7 @@ import cors from 'cors';
 import express from 'express';
 import swaggerUi from 'swagger-ui-express';
 import { excursionsRouter } from './routes/excursions.js';
+import { reservationsRouter } from './routes/reservations.js';
 import { swaggerSpec } from './swagger.js';
 import { HttpError } from './validation.js';
 
@@ -13,6 +14,7 @@ app.use(express.json());
 
 app.use('/swagger', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 app.use('/api/excursions', excursionsRouter);
+app.use('/api/reservations', reservationsRouter);
 
 app.use((req, res) => {
   res.status(404).json({ message: 'Route introuvable', details: [] });
