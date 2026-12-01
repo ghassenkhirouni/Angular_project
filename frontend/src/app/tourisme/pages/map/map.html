@@ -10,6 +10,9 @@
   <div class="tmap__map-wrap">
     <div #map class="tmap__map" role="application" aria-label="Carte interactive de la Tunisie"></div>
     <div class="tmap__actions">
+      @if (selected().id === 'djerba') {
+        <button type="button" class="btn btn--primary" (click)="showBooking()">Réserver à Djerba</button>
+      }
       <button type="button" class="chip" (click)="showAll()">🗺️ Toute la Tunisie</button>
       <button type="button" class="chip chip--on" (click)="select(zones[0])">🏝️ Zoom sur Djerba</button>
     </div>
@@ -26,6 +29,24 @@
       </p>
       <h2>{{ zone.name }}</h2>
       <p class="tmap__tagline">{{ zone.tagline }}</p>
+
+      @if (zone.id === 'djerba') {
+        <section class="tmap__booking" aria-labelledby="tmap-booking-title">
+          <h3 id="tmap-booking-title">Excursions à réserver</h3>
+          @if (excursions.loading()) {
+            <p role="status">Chargement…</p>
+          } @else if (excursions.error()) {
+            <div class="alert" role="alert">
+              {{ excursions.error() }}
+              <button type="button" class="btn" (click)="excursions.load()">Réessayer</button>
+            </div>
+          } @else if (excursions.excursions().length) {
+            <app-bookable-excursions [excursions]="excursions.excursions()" />
+          } @else {
+            <p>Aucune excursion disponible pour le moment.</p>
+          }
+        </section>
+      }
       <p>{{ zone.description }}</p>
 
       <h3>À voir</h3>
