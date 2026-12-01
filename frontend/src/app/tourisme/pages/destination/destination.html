@@ -1,0 +1,125 @@
+@if (zone(); as zone) {
+  <section class="dest-hero" [style.background-image]="hero() ? 'url(' + hero() + ')' : null">
+    <div class="dest-hero__overlay"></div>
+    <div class="container dest-hero__content">
+      <a routerLink="/carte" class="dest-hero__crumb">← La carte</a>
+      <p class="eyebrow dest-hero__eyebrow">
+        {{ zone.region }}
+        @if (zone.unesco) { · UNESCO }
+      </p>
+      <h1>{{ zone.name }}</h1>
+      <p class="dest-hero__tagline">{{ zone.tagline }}</p>
+    </div>
+  </section>
+
+  <section class="container dest-intro">
+    <p class="dest-intro__text">{{ zone.description }}</p>
+    <h2>À voir</h2>
+    <ul class="dest-list">
+      @for (h of zone.highlights; track h) {
+        <li>{{ h }}</li>
+      }
+    </ul>
+  </section>
+
+  <section class="dest-section dest-section--sand">
+    <div class="container">
+      <h2>Sur la carte</h2>
+      <div class="dest-map">
+        <app-points-map [points]="points()" [label]="'Carte : ' + zone.name" />
+        <div class="dest-map__side">
+          <p class="muted">Cliquez sur un point rouge, ou sur un lieu ci-dessous, pour voir ses photos.</p>
+          <ul class="dest-places">
+            @for (p of points(); track p.name; let i = $index) {
+              <li>
+                <button type="button" (click)="focusPoint(i)">
+                  <strong>📍 {{ p.name }}</strong>
+                  <span>{{ p.text }}</span>
+                </button>
+              </li>
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="container dest-section">
+    <h2>Photos</h2>
+    <div class="dest-gallery">
+      @for (photo of photos(); track photo.src) {
+        <figure>
+          <img [src]="photo.src" [alt]="photo.alt" loading="lazy" />
+          <figcaption>{{ photo.place }} · {{ photo.credit }}</figcaption>
+        </figure>
+      }
+    </div>
+    <p class="muted">Photos : Wikimedia Commons, licences libres (auteur et licence indiqués sous chaque photo).</p>
+  </section>
+
+  @if (zone.experiences; as experiences) {
+    <section class="dest-section dest-section--sand">
+      <div class="container">
+        <h2>À faire</h2>
+        <div class="grid grid--3">
+          @for (x of experiences; track x.title) {
+            <article class="dest-card">
+              <span class="dest-card__icon">{{ x.icon }}</span>
+              <h3>{{ x.title }}</h3>
+              <p>{{ x.text }}</p>
+            </article>
+          }
+        </div>
+      </div>
+    </section>
+  }
+
+  <section class="container dest-section">
+    <h2>Informations de voyage</h2>
+    <div class="grid grid--3">
+      @if (zone.access) {
+        <article class="dest-card dest-card--line">
+          <span class="dest-card__icon">✈️</span>
+          <h3>Y aller</h3>
+          <p>{{ zone.access }}</p>
+        </article>
+      }
+      @if (zone.bestTime) {
+        <article class="dest-card dest-card--line">
+          <span class="dest-card__icon">☀️</span>
+          <h3>Quand partir</h3>
+          <p>{{ zone.bestTime }}</p>
+        </article>
+      }
+    </div>
+  </section>
+
+  <section class="container dest-section dest-book" aria-labelledby="dest-book-title">
+    <h2 id="dest-book-title">Excursions à réserver</h2>
+    @if (excursions.loading()) {
+      <p role="status">Chargement…</p>
+    } @else if (excursions.error()) {
+      <div class="alert" role="alert">
+        {{ excursions.error() }}
+        <button type="button" class="btn" (click)="excursions.load()">Réessayer</button>
+      </div>
+    } @else if (bookable().length) {
+      <div class="grid grid--auto">
+        @for (excursion of bookable(); track excursion.id) {
+          <app-excursion-card [excursion]="excursion" [showRemove]="false" (reserve)="reserve($event)" />
+        }
+      </div>
+    } @else {
+      <p>
+        Les excursions réservables de ce projet se déroulent à Djerba. Aucune n’est proposée à {{ zone.name }} pour le moment.
+      </p>
+      <a routerLink="/destinations/djerba" class="btn btn--primary">Découvrir Djerba et réserver →</a>
+    }
+  </section>
+} @else {
+  <section class="container dest-missing">
+    <h1>Destination introuvable</h1>
+    <p>Cette destination n’existe pas.</p>
+    <a routerLink="/carte" class="btn btn--primary">Retour à la carte</a>
+  </section>
+}

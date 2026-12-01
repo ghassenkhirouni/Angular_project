@@ -19,6 +19,14 @@ export const routes: Routes = [
     title: 'Djerba',
     loadComponent: () => import('./tourisme/pages/djerba/djerba').then((m) => m.Djerba),
   },
+  // Les autres destinations de la carte (Djerba a sa propre page, déclarée juste au-dessus).
+  {
+    path: 'destinations/:id',
+    // Les données des zones sont chargées à la demande : elles sont volumineuses (photos, textes).
+    title: async (route) =>
+      (await import('./tourisme/core/zones')).ZONES.find((z) => z.id === route.paramMap.get('id'))?.name ?? 'Destination',
+    loadComponent: () => import('./tourisme/pages/destination/destination').then((m) => m.Destination),
+  },
   {
     path: 'budget-djerba',
     title: 'Budget Djerba',

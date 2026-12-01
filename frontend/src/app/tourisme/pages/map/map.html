@@ -73,6 +73,8 @@
       @if (zone.id === 'djerba') {
         <a routerLink="/destinations/djerba" class="btn btn--primary tmap__more">Découvrir Djerba →</a>
         <a routerLink="/budget-djerba" class="link-arrow tmap__more">💬 Estimer mon budget</a>
+      } @else {
+        <a [routerLink]="['/destinations', zone.id]" class="btn btn--primary tmap__more">Découvrir {{ zone.name }} →</a>
       }
     </article>
 
