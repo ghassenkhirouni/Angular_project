@@ -90,10 +90,10 @@ export class PointDialog {
   protected readonly current = computed(() => this.photos()[this.index()]);
 
   protected readonly videoSearch = computed(
-    () => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(`${this.point()?.name ?? ''} Djerba Tunisie`),
+    () => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(`${this.point()?.name ?? ''} Tunisie`),
   );
   protected readonly photoSearch = computed(
-    () => 'https://commons.wikimedia.org/w/index.php?ns6=1&search=' + encodeURIComponent(`${this.point()?.name ?? ''} Djerba`),
+    () => 'https://commons.wikimedia.org/w/index.php?ns6=1&search=' + encodeURIComponent(`${this.point()?.name ?? ''} Tunisie`),
   );
 
   private opener: HTMLElement | null = null;
