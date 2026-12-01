@@ -22,7 +22,9 @@ import { DureePipe } from '../shared/duree.pipe';
       <div class="actions">
         <a class="btn" [routerLink]="['/excursions', e.id]">Détail</a>
         <button type="button" class="btn btn-primary" (click)="reserve.emit(e)">Réserver</button>
-        <button type="button" class="btn btn-danger" (click)="remove.emit(e)">Supprimer</button>
+        @if (showRemove()) {
+          <button type="button" class="btn btn-danger" (click)="remove.emit(e)">Supprimer</button>
+        }
       </div>
     </article>
   `,
@@ -37,6 +39,9 @@ import { DureePipe } from '../shared/duree.pipe';
 export class ExcursionCard {
   /** Équivalent moderne de @Input() obligatoire. */
   readonly excursion = input.required<Excursion>();
+
+  /** Les pages de découverte masquent la suppression. */
+  readonly showRemove = input(true);
 
   /** Équivalents modernes de @Output(). */
   readonly reserve = output<Excursion>();

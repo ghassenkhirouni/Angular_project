@@ -1,5 +1,8 @@
-import { Component, signal, viewChild } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Component, inject, signal, viewChild } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
+import { ExcursionService } from '../../../core/excursion.service';
+import { Excursion } from '../../../core/models';
+import { ExcursionCard } from '../../../excursions/excursion-card';
 import { ZONES } from '../../core/zones';
 import { PointsMap } from '../../shared/points-map';
 
@@ -8,17 +11,28 @@ const wm = (path: string) => `https://upload.wikimedia.org/wikipedia/commons/thu
 
 @Component({
   selector: 'app-djerba',
-  imports: [RouterLink, PointsMap],
+  imports: [RouterLink, PointsMap, ExcursionCard],
   templateUrl: './djerba.html',
   styleUrl: './djerba.css',
 })
 export class Djerba {
   private readonly pointsMap = viewChild(PointsMap);
+  private readonly router = inject(Router);
+  protected readonly excursions = inject(ExcursionService);
+
+  constructor() {
+    this.excursions.load();
+  }
+
+  protected reserve(excursion: Excursion): void {
+    this.router.navigate(['/reservations/nouvelle'], { queryParams: { excursionId: excursion.id } });
+  }
 
   protected readonly zone = ZONES.find((z) => z.id === 'djerba')!;
   protected readonly hero = wm('8/8e/Djerba_beach-katinalynn.jpg/1280px-Djerba_beach-katinalynn.jpg');
 
   protected readonly anchors = [
+    { id: 'reserver', label: 'Réserver' },
     { id: 'points-forts', label: 'Points forts' },
     { id: 'coup-d-oeil', label: 'En un coup d’œil' },
     { id: 'impressions', label: 'Impressions' },
