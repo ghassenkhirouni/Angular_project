@@ -2,8 +2,13 @@ import { Routes } from '@angular/router';
 import { SITES } from './tourisme/core/data';
 
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'excursions' },
   // Pages de découverte, en pleine largeur.
+  {
+    path: '',
+    pathMatch: 'full',
+    title: 'Visit Tunisia — Découvrir la Tunisie',
+    loadComponent: () => import('./tourisme/pages/home/home').then((m) => m.Home),
+  },
   {
     path: 'sites',
     title: 'À visiter',
