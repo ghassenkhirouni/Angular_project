@@ -10,8 +10,10 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { ExcursionService } from '../../../core/excursion.service';
 import * as L from 'leaflet';
 import { MapPoint, Zone, ZONES } from '../../core/zones';
+import { BookableExcursions } from '../../shared/bookable-excursions';
 import { PointDialog } from '../../shared/point-dialog';
 
 const TUNISIA_BOUNDS: L.LatLngBoundsExpression = [
@@ -24,7 +26,7 @@ const escapeHtml = (text: string) =>
 
 @Component({
   selector: 'app-tunisia-map',
-  imports: [RouterLink, PointDialog],
+  imports: [RouterLink, PointDialog, BookableExcursions],
   templateUrl: './map.html',
   styleUrl: './map.css',
   // Les marqueurs sont créés par Leaflet hors du template : styles non encapsulés (classes préfixées « tmap- »).
@@ -34,6 +36,8 @@ export class TunisiaMap {
   private readonly mapEl = viewChild.required<ElementRef<HTMLElement>>('map');
   private readonly dialog = viewChild.required(PointDialog);
 
+  /** Excursions réservables, affichées quand Djerba est sélectionnée. */
+  protected readonly excursions = inject(ExcursionService);
   protected readonly zones = ZONES;
   protected readonly regions = ['Nord', 'Sahel & Centre', 'Sud'] as const;
   protected readonly selectedId = signal('djerba');
@@ -44,6 +48,7 @@ export class TunisiaMap {
   private readonly pointsLayer = L.layerGroup();
 
   constructor() {
+    this.excursions.load();
     afterNextRender(() => this.initMap());
     inject(DestroyRef).onDestroy(() => this.map?.remove());
   }
@@ -60,6 +65,11 @@ export class TunisiaMap {
     if (fly) {
       this.map?.flyTo([zone.lat, zone.lng], zone.zoom, { duration: 1.2 });
     }
+  }
+
+  /** Amène la liste des excursions à l'écran (elle est sous la carte sur petit écran). */
+  protected showBooking(): void {
+    document.getElementById('tmap-booking-title')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
   protected showAll(): void {

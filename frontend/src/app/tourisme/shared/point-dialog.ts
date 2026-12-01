@@ -1,9 +1,14 @@
-import { Component, computed, ElementRef, signal, viewChild } from '@angular/core';
+import { Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { ExcursionService } from '../../core/excursion.service';
+import { excursionsDuPoint } from '../core/point-excursions';
 import { MapPoint } from '../core/zones';
+import { BookableExcursions } from './bookable-excursions';
 
 /** Fenêtre « photos & vidéo » ouverte quand on clique sur un point rouge de la carte. */
 @Component({
   selector: 'app-point-dialog',
+  imports: [RouterLink, BookableExcursions],
   template: `
     <dialog #dlg class="pd" (close)="onClosed()" (click)="onBackdrop($event)" aria-labelledby="pd-title">
       @if (point(); as p) {
@@ -15,6 +20,22 @@ import { MapPoint } from '../core/zones';
             </div>
             <button type="button" class="pd__close" (click)="close()" aria-label="Fermer">✕</button>
           </header>
+
+          <section class="pd__booking">
+            @if (bookable().length) {
+              <h3>Réserver ici</h3>
+              <app-bookable-excursions [excursions]="bookable()" (chosen)="close()" />
+            } @else if (excursionService.loading()) {
+              <p role="status">Recherche des excursions…</p>
+            } @else if (excursionService.error()) {
+              <p class="error" role="alert">{{ excursionService.error() }}</p>
+            } @else {
+              <p>
+                Pas d’excursion pour ce lieu précis.
+                <a routerLink="/excursions" (click)="close()">Voir toutes les excursions de Djerba</a>
+              </p>
+            }
+          </section>
 
           @if (photos().length) {
             <figure class="pd__stage">
@@ -58,7 +79,12 @@ import { MapPoint } from '../core/zones';
 export class PointDialog {
   private readonly dlg = viewChild.required<ElementRef<HTMLDialogElement>>('dlg');
 
+  protected readonly excursionService = inject(ExcursionService);
   protected readonly point = signal<MapPoint | null>(null);
+  protected readonly bookable = computed(() => {
+    const point = this.point();
+    return point ? excursionsDuPoint(this.excursionService.excursions(), point.name) : [];
+  });
   protected readonly index = signal(0);
   protected readonly photos = computed(() => this.point()?.media?.photos ?? []);
   protected readonly current = computed(() => this.photos()[this.index()]);
@@ -75,6 +101,10 @@ export class PointDialog {
   open(point: MapPoint): void {
     this.opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     this.point.set(point);
+    // La liste n'est demandée à l'API que si elle n'est pas déjà là.
+    if (!this.excursionService.excursions().length && !this.excursionService.loading()) {
+      this.excursionService.load();
+    }
     this.index.set(0);
     const el = this.dlg().nativeElement;
     if (!el.open) el.showModal();
