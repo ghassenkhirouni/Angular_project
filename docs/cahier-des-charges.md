@@ -27,7 +27,7 @@ La distinction entre les deux acteurs repose sur l'authentification, prévue en 
 | F6 | Refuser une réservation à une date passée ou qui dépasse les places disponibles | Obligatoire |
 | F7 | Afficher des messages clairs en cas d'erreur de saisie ou de serveur | Obligatoire |
 | F8 | Connexion administrateur, pages protégées, jeton ajouté aux requêtes | Bonus |
-| F9 | Carte de Djerba et estimation du budget d'un séjour | Facultatif, après F1 à F7 |
+| F9 | Carte de la Tunisie avec Djerba, réservation depuis la carte, estimation du budget d'un séjour | Réalisé (complément) |
 
 ## 4. Besoins non fonctionnels
 

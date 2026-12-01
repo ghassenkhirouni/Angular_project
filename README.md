@@ -28,6 +28,14 @@ Pour changer un port, copiez `.env.example` en `.env`. Si vous changez le port d
 
 ## Fonctionnalités
 
+**Découvrir puis réserver**
+
+- Carte de la Tunisie (`/carte`) : choisir Djerba affiche les excursions à réserver ; chaque point rouge ouvre photos, vidéo éventuelle et les excursions liées à ce lieu
+- Page Djerba avec réservation, assistant d'estimation du budget (`/budget-djerba`, prix indicatifs)
+- Pages sur la Tunisie : accueil, sites à visiter et favoris, gastronomie, agenda, infos pratiques, contact (démonstration : rien n'est envoyé)
+
+**Gérer**
+
 - Liste des excursions avec recherche (sans tenir compte des accents), détail, création, modification, suppression
 - Liste des réservations, création, modification, suppression
 - Contrôles métier : date non passée, places disponibles par date, suppression impossible d'une excursion réservée
@@ -35,7 +43,9 @@ Pour changer un port, copiez `.env.example` en `.env`. Si vous changez le port d
 
 ## Technologies et architecture
 
-Angular 22 · Node.js 24 · Express 5 · SQLite (`node:sqlite`) · Swagger UI · Vitest · Docker et Nginx
+Angular 22 · Leaflet · Node.js 24 · Express 5 · SQLite (`node:sqlite`) · Swagger UI · Vitest · Docker et Nginx
+
+La carte, la plupart des photos et les polices viennent d'Internet : une connexion est nécessaire pour les afficher.
 
 ```mermaid
 flowchart LR
@@ -44,6 +54,8 @@ flowchart LR
   A --> D[(SQLite, volume Docker)]
   A --> S[Swagger UI]
 ```
+
+![Carte et réservation](docs/captures/carte.png)
 
 ## Documentation de l'API
 
@@ -59,12 +71,13 @@ Les chemins partent de `frontend/src/app/`.
 | `@if`, `@for` (avec `track`), `@empty` | `excursions/excursion-list.ts`, `reservations/reservation-list.ts` |
 | Pipe personnalisé | `shared/duree.pipe.ts` |
 | Services et injection de dépendances | `core/excursion.service.ts`, `core/reservation.service.ts` |
-| Routage et paramètres de route | `app.routes.ts`, `excursions/excursion-detail.ts` |
+| Routage, paramètres de route, routes enfants | `app.routes.ts`, `page-shell.ts`, `excursions/excursion-detail.ts` |
 | Formulaires réactifs | `excursions/excursion-form.ts`, `reservations/reservation-form.ts` |
 | Validateurs personnalisés (champ et formulaire) | `shared/validators.ts` |
 | HttpClient, CRUD complet | les deux services de `core/` |
 | Gestion d'état avec Signals (`signal`, `computed`) | services de `core/`, `excursions/excursion-list.ts` |
-| Tests unitaires de services, composants, pipe et validateurs | fichiers `*.spec.ts` |
+| Tests unitaires de services, composants, pipe, validateurs et liaison carte-réservation | fichiers `*.spec.ts` |
+| Lien entre la carte et les réservations | `tourisme/core/point-excursions.ts`, `tourisme/shared/point-dialog.ts` |
 
 Les guards et les interceptors (bonus) ne sont pas réalisés.
 
@@ -100,6 +113,8 @@ npm test -- --watch=false
 ```
 backend/        API Express et son Dockerfile
 frontend/       application Angular, Nginx et son Dockerfile
+  src/app/excursions, reservations   gestion (CRUD)
+  src/app/tourisme                   carte, Djerba, budget et pages de découverte
 docs/           cahier des charges, conception, maquettes, captures
 rapport/        rapport (PDF et source HTML)
 presentation/   support de soutenance (PDF et source HTML)
@@ -112,11 +127,18 @@ Documents : [cahier des charges](docs/cahier-des-charges.md) · [conception](doc
 
 - Pas d'authentification : toute personne qui accède à l'application peut tout modifier et lire les réservations. N'utiliser que des données fictives.
 - Pas de pagination.
+- Les pages de découverte ont leurs contenus dans le code (`tourisme/core/`), pas dans l'API.
+- Un point de la carte est relié à une excursion par son lieu ou par le texte de l'excursion.
+- Sur l'accueil, la liste des sites et la page Djerba, l'auteur de chaque photo n'est pas encore affiché (à ajouter pour respecter les licences).
+- La provenance et les droits des photos locales de `public/images/gastronomie/` restent à préciser.
 - SQLite convient à une seule instance de l'API.
 
 ## Sources et assistance
 
+- **Pages de découverte** : reprises d'un prototype antérieur du même auteur, [visit_tunisia](https://github.com/ghassenkhirouni/visit_tunisia), écrit lui aussi avec l'aide d'un assistant IA.
+- Carte : [Leaflet](https://leafletjs.com/) et fond © contributeurs [OpenStreetMap](https://www.openstreetmap.org/copyright). Photos et vidéo des lieux : [Wikimedia Commons](https://commons.wikimedia.org/) (licences libres ; auteur affiché dans la fenêtre de chaque point). Polices : Google Fonts (Inter, Playfair Display).
+- Photos de gastronomie du dossier local : ajoutées par l'auteur, provenance à préciser.
 - Documentation et bibliothèques : [Angular](https://angular.dev), [Express](https://expressjs.com/), [cors](https://github.com/expressjs/cors), [swagger-jsdoc](https://github.com/Surnet/swagger-jsdoc), [swagger-ui-express](https://github.com/scottie1984/swagger-ui-express), [Node.js `node:sqlite`](https://nodejs.org/api/sqlite.html), [Docker](https://docs.docker.com/).
 - **Assistant IA (Claude Code)** : il a écrit la majeure partie du code, des tests, de la configuration Docker et des documents, puis a exécuté les vérifications.
 - Skills tierces utilisées par l'assistant : [angular/skills](https://github.com/angular/skills) et [docker/skills](https://github.com/docker/skills).
-- Les données d'exemple (excursions, prix, clients) sont fictives.
+- Les données d'exemple (excursions, prix, clients) et le barème du budget sont fictifs ou indicatifs.

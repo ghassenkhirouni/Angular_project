@@ -71,11 +71,15 @@ Format d'erreur commun : `{ "message": "...", "details": [] }`.
 | PUT | `/api/reservations/{id}` | Modification | 200, 400, 404, 409, 413, 415, 500 | Réalisé |
 | DELETE | `/api/reservations/{id}` | Suppression | 204, 400, 404, 500 | Réalisé |
 
-## 5. Frontend prévu
+## 5. Frontend
 
 | Route | Page |
 |---|---|
-| `/` | redirection vers `/excursions` |
+| `/` | accueil de découverte |
+| `/carte` | carte de la Tunisie, réservation quand Djerba est choisie |
+| `/destinations/djerba` | page Djerba avec réservation |
+| `/budget-djerba` | assistant budget |
+| `/sites`, `/sites/:id`, `/gastronomie`, `/agenda`, `/infos`, `/contact`, `/mon-voyage` | pages de découverte |
 | `/excursions` | liste et recherche |
 | `/excursions/:id` | détail |
 | `/excursions/nouvelle` | formulaire de création (déclarée **avant** `:id`) |
@@ -92,6 +96,15 @@ Format d'erreur commun : `{ "message": "...", "details": [] }`.
 | `ExcursionForm`, `ReservationForm` | formulaires réactifs |
 | `DureePipe` | `2.5` devient `2 h 30` |
 | `dateNonPassee`, `placesDisponibles` | validateurs personnalisés |
+
+### De la carte à la réservation
+
+```mermaid
+flowchart LR
+  C[Carte : choisir Djerba] --> L[Liste des excursions]
+  P[Point rouge] --> F[excursionsDuPoint] --> L
+  L -->|Réserver, excursionId| R[Formulaire de réservation]
+```
 
 ## 6. Choix techniques
 
