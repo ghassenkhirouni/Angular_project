@@ -24,6 +24,11 @@ export const routes: Routes = [
     loadComponent: () => import('./excursions/excursion-form').then((m) => m.ExcursionForm),
   },
   {
+    path: 'reservations',
+    title: 'Réservations',
+    loadComponent: () => import('./reservations/reservation-list').then((m) => m.ReservationList),
+  },
+  {
     path: '**',
     title: 'Page introuvable',
     loadComponent: () => import('./not-found').then((m) => m.NotFound),
