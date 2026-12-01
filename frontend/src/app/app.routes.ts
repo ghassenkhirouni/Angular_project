@@ -29,6 +29,16 @@ export const routes: Routes = [
     loadComponent: () => import('./reservations/reservation-list').then((m) => m.ReservationList),
   },
   {
+    path: 'reservations/nouvelle',
+    title: 'Nouvelle réservation',
+    loadComponent: () => import('./reservations/reservation-form').then((m) => m.ReservationForm),
+  },
+  {
+    path: 'reservations/:id/modifier',
+    title: 'Modifier la réservation',
+    loadComponent: () => import('./reservations/reservation-form').then((m) => m.ReservationForm),
+  },
+  {
     path: '**',
     title: 'Page introuvable',
     loadComponent: () => import('./not-found').then((m) => m.NotFound),
