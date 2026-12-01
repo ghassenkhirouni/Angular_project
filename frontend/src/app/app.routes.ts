@@ -1,7 +1,24 @@
 import { Routes } from '@angular/router';
+import { SITES } from './tourisme/core/data';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'excursions' },
+  // Pages de découverte, en pleine largeur.
+  {
+    path: 'sites',
+    title: 'À visiter',
+    loadComponent: () => import('./tourisme/pages/sites').then((m) => m.Sites),
+  },
+  {
+    path: 'sites/:id',
+    title: (route) => SITES.find((s) => s.id === route.paramMap.get('id'))?.name ?? 'Site',
+    loadComponent: () => import('./tourisme/pages/site-detail').then((m) => m.SiteDetail),
+  },
+  {
+    path: 'mon-voyage',
+    title: 'Mon voyage',
+    loadComponent: () => import('./tourisme/pages/my-trip').then((m) => m.MyTrip),
+  },
   // Pages de gestion : routes enfants affichées dans un cadre commun (PageShell).
   {
     path: '',
