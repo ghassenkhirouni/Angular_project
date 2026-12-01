@@ -41,6 +41,17 @@ describe('ExcursionCard', () => {
     expect(element.querySelector('a')?.getAttribute('href')).toBe('/excursions/7');
   });
 
+  it('masque la suppression quand showRemove est faux', async () => {
+    const { fixture, element } = await createCard();
+    expect(button(element, 'Supprimer')).toBeDefined();
+
+    fixture.componentRef.setInput('showRemove', false);
+    await fixture.whenStable();
+
+    expect(button(element, 'Supprimer')).toBeUndefined();
+    expect(button(element, 'Réserver')).toBeDefined();
+  });
+
   it('émet « reserve » quand on clique sur Réserver', async () => {
     const { fixture, element } = await createCard();
     const received: Excursion[] = [];

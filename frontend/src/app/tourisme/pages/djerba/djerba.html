@@ -4,6 +4,7 @@
     <a routerLink="/carte" class="dj-hero__crumb">← Destinations</a>
     <h1>Djerba</h1>
     <p>{{ zone.tagline }}</p>
+    <button type="button" class="btn btn--primary dj-hero__book" (click)="scrollTo('reserver')">Réserver une excursion</button>
   </div>
 </section>
 
@@ -22,6 +23,26 @@
     Djerba mêle douceur méditerranéenne et traditions séculaires. Une île à taille humaine,
     idéale pour ceux qui aiment autant la mer que la culture.
   </p>
+</section>
+
+<section id="reserver" class="dj-section container">
+  <h2>Réserver une excursion</h2>
+  @if (excursions.loading()) {
+    <p class="state" role="status">Chargement…</p>
+  } @else if (excursions.error()) {
+    <div class="alert" role="alert">
+      {{ excursions.error() }}
+      <button type="button" class="btn" (click)="excursions.load()">Réessayer</button>
+    </div>
+  } @else {
+    <div class="grid grid--auto">
+      @for (excursion of excursions.excursions(); track excursion.id) {
+        <app-excursion-card [excursion]="excursion" [showRemove]="false" (reserve)="reserve($event)" />
+      } @empty {
+        <p class="state">Aucune excursion disponible pour le moment.</p>
+      }
+    </div>
+  }
 </section>
 
 <section id="points-forts" class="dj-section">
