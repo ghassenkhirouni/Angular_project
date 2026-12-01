@@ -56,6 +56,9 @@ Enseignant : <span class="todo">[à compléter]</span><br>Année universitaire :
 <figure><pre><code>/** Équivalent moderne de @Input() obligatoire. */
 readonly excursion = input.required&lt;Excursion&gt;();
 
+/** Les pages de découverte masquent la suppression. */
+readonly showRemove = input(true);
+
 /** Équivalents modernes de @Output(). */
 readonly reserve = output&lt;Excursion&gt;();
 readonly remove = output&lt;Excursion&gt;();</code></pre><figcaption>frontend/src/app/excursions/excursion-card.ts</figcaption></figure>
@@ -126,14 +129,27 @@ effect(() =&gt; {
 <figure><img src="../docs/captures/reservations.png" alt="Liste des réservations"><figcaption>Liste des réservations</figcaption></figure>
 <figure><img src="../docs/captures/formulaire.png" alt="Formulaire de réservation" style="max-height:90mm"><figcaption>Formulaire de réservation</figcaption></figure>
 
+<h2>De la carte à la réservation</h2>
+<p>Les pages de découverte (carte, Djerba, budget, sites, gastronomie, agenda) proviennent d’un prototype antérieur du même auteur, intégré à cette application. Sur la carte, choisir Djerba affiche les excursions de l’API avec un bouton « Réserver ». Un point rouge ne propose que les excursions liées à son lieu ; le formulaire s’ouvre alors avec l’excursion déjà choisie.</p>
+<figure><pre><code>export function excursionsDuPoint(excursions: readonly Excursion[], pointName: string): Excursion[] {
+  // « Erriadh — Djerbahood » désigne un seul point sous deux noms.
+  const names = pointName.split(&#x27;—&#x27;).map((name) =&gt; normalize(name.trim()));
+  return excursions.filter((excursion) =&gt; {
+    const place = normalize(excursion.lieu.trim());
+    const text = normalize(`${excursion.titre} ${excursion.description}`);
+    return names.some((name) =&gt; place === name || text.includes(name));
+  });
+}</code></pre><figcaption>frontend/src/app/tourisme/core/point-excursions.ts</figcaption></figure>
+<figure><img src="../docs/captures/carte.png" alt="Carte avec les excursions de Djerba"><figcaption>Carte : excursions à réserver quand Djerba est choisie</figcaption></figure>
+
 <h1>5. API REST et Swagger UI</h1>
 <p>L’API Express propose un CRUD complet pour les deux entités, soit dix opérations. Les requêtes SQL sont paramétrées, ce qui empêche l’injection SQL. Toutes les erreurs ont la même forme : <code>{ "message", "details" }</code>. Chaque route porte un bloc <code>@openapi</code> avec description, paramètres, corps et codes de réponse (200, 201, 204, 400, 404, 409, 413, 415, 500 selon le cas).</p>
 <figure><img class="swagger" src="../docs/swagger.png" alt="Swagger UI"><figcaption>Swagger UI : http://localhost:5000/swagger</figcaption></figure>
 
 <h1>6. Tests et vérifications</h1>
 <p>Les tests unitaires utilisent Vitest. <code>HttpTestingController</code> remplace le serveur : aucun appel réseau réel.</p>
-<table><thead><tr><th>Fichier de test</th><th>Ce qui est vérifié</th></tr></thead><tbody><tr><td>excursion.service.spec.ts</td><td>GET, POST, PUT, DELETE, signals, erreurs et suppression refusée</td></tr><tr><td>excursion-card.spec.ts</td><td>affichage de l’entrée, lien de détail, émission des deux sorties</td></tr><tr><td>duree.pipe.spec.ts</td><td>formats de durée et valeurs absentes</td></tr><tr><td>validators.spec.ts</td><td>longueur, décimales, date passée, places restantes</td></tr><tr><td>app.spec.ts</td><td>liens de navigation</td></tr></tbody></table>
-<p>Résultat de la dernière exécution : <b>25 tests réussis sur 25</b>. Une erreur introduite volontairement dans le service, puis dans la carte, a bien fait échouer un test. L’API a aussi été essayée avec des requêtes valides et invalides couvrant les règles R1 à R7 (scripts d’essai non inclus dans le dépôt), et un parcours complet a été vérifié dans le navigateur, y compris l’API arrêtée.</p>
+<table><thead><tr><th>Fichier de test</th><th>Ce qui est vérifié</th></tr></thead><tbody><tr><td>excursion.service.spec.ts</td><td>GET, POST, PUT, DELETE, signals, erreurs et suppression refusée</td></tr><tr><td>excursion-card.spec.ts</td><td>affichage de l’entrée, lien de détail, émission des deux sorties</td></tr><tr><td>duree.pipe.spec.ts</td><td>formats de durée et valeurs absentes</td></tr><tr><td>validators.spec.ts</td><td>longueur, décimales, date passée, places restantes</td></tr><tr><td>app.spec.ts</td><td>navigation entre découverte et gestion</td></tr><tr><td>point-excursions.spec.ts</td><td>liaison entre un point de la carte et les excursions</td></tr><tr><td>point-dialog.spec.ts</td><td>réservation proposée depuis un point de la carte</td></tr></tbody></table>
+<p>Résultat de la dernière exécution : <b>32 tests réussis sur 32</b>. Une erreur introduite volontairement dans le service, puis dans la carte, a bien fait échouer un test. L’API a aussi été essayée avec des requêtes valides et invalides couvrant les règles R1 à R7 (scripts d’essai non inclus dans le dépôt), et un parcours complet a été vérifié dans le navigateur, y compris l’API arrêtée.</p>
 
 <h1>7. Conteneurisation</h1>
 <table><thead><tr><th>Fichier</th><th>Rôle</th></tr></thead><tbody><tr><td>frontend/Dockerfile</td><td>deux étapes : Node construit l’application, Nginx sert les fichiers</td></tr><tr><td>frontend/nginx.conf</td><td>transmet /api à l’API et renvoie index.html pour les routes Angular</td></tr><tr><td>backend/Dockerfile</td><td>image Node 24 Alpine, dépendances de production, utilisateur non root</td></tr><tr><td>docker-compose.yml</td><td>deux services, volume des données, vérification de santé de l’API avant le démarrage du frontend</td></tr><tr><td>.dockerignore, .env.example</td><td>contexte de build réduit, aucune donnée secrète</td></tr></tbody></table>
@@ -144,15 +160,15 @@ effect(() =&gt; {
 <li>à travers Nginx : application, rafraîchissement de routes profondes, CRUD des deux entités et refus attendus (400 et 409) ; Swagger UI sur le port 5000 : 17 contrôles réussis sur 17 ;</li>
 <li>après suppression puis recréation des conteneurs, les données du volume sont conservées (3 contrôles réussis sur 3) ;</li>
 <li>l’API s’exécute avec l’utilisateur non root <code>node</code> ; images : environ 93 Mo (frontend) et 306 Mo (API).</li></ul>
-<p>Le démarrage n’a pas encore été essayé sur une autre machine ni à partir du dépôt GitHub.</p>
+<p>L’essai a été refait après l’ajout de la carte et des pages de découverte, avec les mêmes résultats. Le démarrage n’a pas encore été essayé sur une autre machine ni à partir du dépôt GitHub.</p>
 
 <h1>8. Gestion de projet</h1>
-<p>Chaque fonctionnalité a sa branche <code>feature/…</code>. Le tableau ci-dessous reprend l’historique réel au moment de la génération du rapport : 12 commits répartis sur 1 jour(s). La plus grande partie de la réalisation a été concentrée sur une courte période.</p>
-<table><thead><tr><th>Date</th><th>Commit</th></tr></thead><tbody><tr><td>2026-11-27</td><td>chore: structure initiale du projet</td></tr><tr><td>2026-11-27</td><td>chore: normaliser les fins de ligne en LF</td></tr><tr><td>2026-11-27</td><td>feat(api): CRUD des excursions documenté avec Swagger</td></tr><tr><td>2026-11-27</td><td>docs: cahier des charges, conception et maquettes</td></tr><tr><td>2026-11-27</td><td>feat(api): CRUD des réservations avec règles de gestion R1 à R7</td></tr><tr><td>2026-11-27</td><td>feat(front): socle Angular, modèles, services HttpClient et tests du service</td></tr><tr><td>2026-11-27</td><td>feat(front): pages des excursions, carte réutilisable, pipe de durée et validateurs</td></tr><tr><td>2026-11-27</td><td>feat(front): CRUD des réservations avec validateurs de date et de places</td></tr><tr><td>2026-11-27</td><td>fix(front): ne pas afficher un formulaire vide si l&#x27;élément à modifier est introuvable</td></tr><tr><td>2026-11-27</td><td>feat(docker): Dockerfiles, nginx, docker-compose et fichier d&#x27;exemple</td></tr><tr><td>2026-11-27</td><td>docs: README final et captures de l&#x27;application et de Swagger</td></tr><tr><td>2026-11-27</td><td>docs: rapport et support de soutenance</td></tr></tbody></table>
+<p>Chaque fonctionnalité a sa branche <code>feature/…</code>. Le tableau ci-dessous reprend l’historique réel au moment de la génération du rapport : 15 commits répartis sur 1 jour(s). La plus grande partie de la réalisation a été concentrée sur une courte période.</p>
+<table><thead><tr><th>Date</th><th>Commit</th></tr></thead><tbody><tr><td>2026-11-27</td><td>chore: structure initiale du projet</td></tr><tr><td>2026-11-27</td><td>chore: normaliser les fins de ligne en LF</td></tr><tr><td>2026-11-27</td><td>feat(api): CRUD des excursions documenté avec Swagger</td></tr><tr><td>2026-11-27</td><td>docs: cahier des charges, conception et maquettes</td></tr><tr><td>2026-11-27</td><td>feat(api): CRUD des réservations avec règles de gestion R1 à R7</td></tr><tr><td>2026-11-27</td><td>feat(front): socle Angular, modèles, services HttpClient et tests du service</td></tr><tr><td>2026-11-27</td><td>feat(front): pages des excursions, carte réutilisable, pipe de durée et validateurs</td></tr><tr><td>2026-11-27</td><td>feat(front): CRUD des réservations avec validateurs de date et de places</td></tr><tr><td>2026-11-27</td><td>fix(front): ne pas afficher un formulaire vide si l&#x27;élément à modifier est introuvable</td></tr><tr><td>2026-11-27</td><td>feat(docker): Dockerfiles, nginx, docker-compose et fichier d&#x27;exemple</td></tr><tr><td>2026-11-27</td><td>docs: README final et captures de l&#x27;application et de Swagger</td></tr><tr><td>2026-11-27</td><td>docs: rapport et support de soutenance</td></tr><tr><td>2026-11-27</td><td>docs: consigner la vérification Docker dans le rapport</td></tr><tr><td>2026-11-27</td><td>feat: importer les pages de découverte du prototype VisitTunis</td></tr><tr><td>2026-11-27</td><td>feat: réserver une excursion depuis la carte et la page Djerba</td></tr></tbody></table>
 <div class="box"><span class="todo">À compléter</span> avec des captures réelles du tableau Kanban, des issues et des Pull Requests.</div>
 
 <h1>9. Difficultés techniques et solutions</h1>
-<table><thead><tr><th>Difficulté</th><th>Solution appliquée</th></tr></thead><tbody><tr><td>La validation des places dépend de données reçues après la création du formulaire</td><td>un effect appelle updateValueAndValidity() quand les listes changent</td></tr><tr><td>En modification, les places de la réservation seraient comptées deux fois</td><td>son identifiant est exclu du total, dans l’interface et dans l’API</td></tr><tr><td>La date du jour diffère selon le fuseau du serveur</td><td>le jour est calculé pour le fuseau Africa/Tunis des deux côtés</td></tr><tr><td>Une adresse comme excursions/nouvelle pourrait être lue comme un identifiant</td><td>la route fixe est déclarée avant la route paramétrée</td></tr><tr><td>Le formulaire de modification restait affiché pour un élément inexistant</td><td>un état loadFailed affiche seulement le message et le retour</td></tr></tbody></table>
+<table><thead><tr><th>Difficulté</th><th>Solution appliquée</th></tr></thead><tbody><tr><td>La validation des places dépend de données reçues après la création du formulaire</td><td>un effect appelle updateValueAndValidity() quand les listes changent</td></tr><tr><td>En modification, les places de la réservation seraient comptées deux fois</td><td>son identifiant est exclu du total, dans l’interface et dans l’API</td></tr><tr><td>La date du jour diffère selon le fuseau du serveur</td><td>le jour est calculé pour le fuseau Africa/Tunis des deux côtés</td></tr><tr><td>Une adresse comme excursions/nouvelle pourrait être lue comme un identifiant</td><td>la route fixe est déclarée avant la route paramétrée</td></tr><tr><td>Réunir deux applications qui utilisaient les mêmes noms de classes CSS</td><td>une seule feuille de styles et un cadre de page réservé aux pages de gestion</td></tr><tr><td>Le formulaire de modification restait affiché pour un élément inexistant</td><td>un état loadFailed affiche seulement le message et le retour</td></tr></tbody></table>
 <div class="box"><b>Bilan personnel :</b> <span class="todo">[à rédiger : ce que vous avez compris, ce qui a été difficile pour vous]</span></div>
 
 <h1>10. Limites et perspectives</h1>
@@ -163,6 +179,8 @@ effect(() =&gt; {
 
 <h1>12. Sources et assistance</h1>
 <ul><li>Documentation : angular.dev, expressjs.com, nodejs.org (node:sqlite), docs.docker.com, dépôts de swagger-jsdoc et swagger-ui-express.</li>
+<li>Pages de découverte : prototype antérieur du même auteur (github.com/ghassenkhirouni/visit_tunisia), écrit avec l’aide d’un assistant IA.</li>
+<li>Carte : Leaflet et contributeurs OpenStreetMap ; photos et vidéo des lieux : Wikimedia Commons ; polices : Google Fonts. La provenance des photos locales de gastronomie reste à préciser.</li>
 <li><b>Assistant IA (Claude Code)</b> : il a écrit la majeure partie du code, des tests, de la configuration Docker et de ce rapport, puis a exécuté les vérifications décrites.</li>
 <li>Skills tierces utilisées par l’assistant : github.com/angular/skills et github.com/docker/skills.</li></ul>
 </body></html>
