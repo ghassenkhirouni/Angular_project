@@ -80,9 +80,11 @@ Les chemins partent de `frontend/src/app/`.
 | HttpClient, CRUD complet | les deux services de `core/` |
 | Gestion d'état avec Signals (`signal`, `computed`) | services de `core/`, `excursions/excursion-list.ts` |
 | Tests unitaires de services, composants, pipe, validateurs et liaison carte-réservation | fichiers `*.spec.ts` |
+| **Bonus** : intercepteur HTTP (gestion centralisée des erreurs) | `core/http-error.interceptor.ts`, déclaré dans `app.config.ts` |
+| **Bonus** : guards (identifiant valide ; confirmation avant de quitter un formulaire modifié) | `core/guards.ts`, utilisés dans `app.routes.ts` |
 | Lien entre la carte et les réservations | `tourisme/core/point-excursions.ts`, `tourisme/shared/point-dialog.ts` |
 
-Les guards et les interceptors (bonus) ne sont pas réalisés.
+Bonus partiel : il n'y a pas d'authentification, donc ni guard de rôle ni jeton ajouté aux requêtes.
 
 ## Développement sans Docker
 

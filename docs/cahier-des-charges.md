@@ -13,7 +13,7 @@ Djerba est une destination touristique qui propose de nombreuses excursions. L'a
 | Visiteur | Consulter les excursions, voir un détail, réserver des places |
 | Administrateur | Gérer les excursions et les réservations |
 
-La distinction entre les deux acteurs repose sur l'authentification, prévue en **bonus** (guards et interceptor). Sans elle, toutes les actions sont ouvertes : à utiliser uniquement avec des données fictives.
+La distinction entre les deux acteurs repose sur l'authentification, non réalisée (voir F8). Sans elle, toutes les actions sont ouvertes : à utiliser uniquement avec des données fictives.
 
 ## 3. Besoins fonctionnels
 
@@ -26,7 +26,8 @@ La distinction entre les deux acteurs repose sur l'authentification, prévue en 
 | F5 | Créer, modifier et supprimer une réservation | Obligatoire |
 | F6 | Refuser une réservation à une date passée ou qui dépasse les places disponibles | Obligatoire |
 | F7 | Afficher des messages clairs en cas d'erreur de saisie ou de serveur | Obligatoire |
-| F8 | Connexion administrateur, pages protégées, jeton ajouté aux requêtes | Bonus |
+| F8 | Connexion administrateur, pages protégées, jeton ajouté aux requêtes | Bonus, non réalisé |
+| F11 | Intercepteur HTTP des erreurs, guard d'identifiant valide, guard de sortie d'un formulaire modifié | Bonus, réalisé (sans authentification) |
 | F9 | Carte de la Tunisie avec Djerba, réservation depuis la carte, estimation du budget d'un séjour | Réalisé (complément) |
 | F10 | Une page par destination de la carte (lieux, photos avec auteur, conseils de voyage) ; menu « Djerba » regroupant excursions, réservations et budget | Réalisé (complément) |
 
