@@ -6,7 +6,9 @@
 
 ```
 +------------------------------------------------------------+
-| Excursions Djerba            Excursions | Réservations     |
+| Visit Tunisia                    Accueil | Carte | Djerba  |
++------------------------------------------------------------+
+| Djerba :  Présentation | Excursions | Réservations | Budget |
 +------------------------------------------------------------+
 | [ Rechercher par titre ou lieu ]      [+ Nouvelle excursion]|
 |                                                            |

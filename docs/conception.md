@@ -78,6 +78,7 @@ Format d'erreur commun : `{ "message": "...", "details": [] }`.
 | `/` | accueil de découverte |
 | `/carte` | carte de la Tunisie, réservation quand Djerba est choisie |
 | `/destinations/djerba` | page Djerba avec réservation |
+| `/destinations/:id` | page d'une autre destination de la carte (déclarée **après** `djerba`) |
 | `/budget-djerba` | assistant budget |
 | `/sites`, `/sites/:id`, `/gastronomie`, `/agenda`, `/infos`, `/contact`, `/mon-voyage` | pages de découverte |
 | `/excursions` | liste et recherche |
