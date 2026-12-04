@@ -32,7 +32,7 @@ export const swaggerSpec = swaggerJsdoc({
   definition: {
     openapi: '3.0.3',
     info: {
-      title: 'API Excursions Djerba',
+      title: 'API Visit Tunisia : excursions de Djerba',
       version: '1.0.0',
       description: 'Gestion des excursions et des réservations touristiques à Djerba.',
     },

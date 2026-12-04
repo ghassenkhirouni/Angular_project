@@ -28,6 +28,7 @@ La distinction entre les deux acteurs repose sur l'authentification, prévue en 
 | F7 | Afficher des messages clairs en cas d'erreur de saisie ou de serveur | Obligatoire |
 | F8 | Connexion administrateur, pages protégées, jeton ajouté aux requêtes | Bonus |
 | F9 | Carte de la Tunisie avec Djerba, réservation depuis la carte, estimation du budget d'un séjour | Réalisé (complément) |
+| F10 | Une page par destination de la carte (lieux, photos avec auteur, conseils de voyage) ; menu « Djerba » regroupant excursions, réservations et budget | Réalisé (complément) |
 
 ## 4. Besoins non fonctionnels
 
