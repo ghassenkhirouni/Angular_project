@@ -1,8 +1,22 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ApiError } from './models';
 
-/** Transforme une erreur HTTP en message lisible par l'utilisateur. */
+/** Erreur d'une requête à l'API, déjà traduite en message lisible (voir l'intercepteur). */
+export class ApiRequestError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message);
+    this.name = 'ApiRequestError';
+  }
+}
+
+/** Transforme une erreur en message lisible par l'utilisateur. */
 export function errorMessage(error: unknown): string {
+  if (error instanceof ApiRequestError) {
+    return error.message;
+  }
   if (error instanceof HttpErrorResponse) {
     const body = error.error as Partial<ApiError> | null;
     if (body?.message) {
