@@ -3,6 +3,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { errorMessage } from '../core/error-message';
 import { ExcursionService } from '../core/excursion.service';
+import { FormulaireProtege } from '../core/guards';
 import { ReservationInput } from '../core/models';
 import { ReservationService } from '../core/reservation.service';
 import { dateNonPassee, entier, longueurUtile, placesDisponibles, today } from '../shared/validators';
@@ -86,7 +87,7 @@ import { dateNonPassee, entier, longueurUtile, placesDisponibles, today } from '
     }
   `,
 })
-export class ReservationForm implements OnInit {
+export class ReservationForm implements OnInit, FormulaireProtege {
   /** Paramètre de route, présent seulement en modification. */
   readonly id = input<string>();
   /** Paramètre de requête « ?excursionId= » envoyé par le bouton Réserver. */
@@ -158,6 +159,11 @@ export class ReservationForm implements OnInit {
     });
   }
 
+  /** Utilisé par la garde `quitterSansEnregistrer`. */
+  formulaireModifie(): boolean {
+    return this.form.dirty;
+  }
+
   protected showError(name: keyof typeof this.form.controls): boolean {
     const control = this.form.controls[name];
     return control.invalid && control.touched;
@@ -176,7 +182,10 @@ export class ReservationForm implements OnInit {
     this.saving.set(true);
     this.error.set(null);
     request.subscribe({
-      next: () => this.router.navigate(['/reservations']),
+      next: () => {
+        this.form.markAsPristine();
+        this.router.navigate(['/reservations']);
+      },
       error: (error: unknown) => {
         // Par exemple 409 : les places ont été prises entre-temps.
         this.error.set(errorMessage(error));

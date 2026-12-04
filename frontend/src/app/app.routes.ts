@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { identifiantValide, quitterSansEnregistrer } from './core/guards';
 import { SITES } from './tourisme/core/data';
 
 export const routes: Routes = [
@@ -81,16 +82,20 @@ export const routes: Routes = [
       {
         path: 'excursions/nouvelle',
         title: 'Nouvelle excursion',
+        canDeactivate: [quitterSansEnregistrer],
         loadComponent: () => import('./excursions/excursion-form').then((m) => m.ExcursionForm),
       },
       {
         path: 'excursions/:id',
         title: 'Détail de l’excursion',
+        canActivate: [identifiantValide],
         loadComponent: () => import('./excursions/excursion-detail').then((m) => m.ExcursionDetail),
       },
       {
         path: 'excursions/:id/modifier',
         title: 'Modifier l’excursion',
+        canActivate: [identifiantValide],
+        canDeactivate: [quitterSansEnregistrer],
         loadComponent: () => import('./excursions/excursion-form').then((m) => m.ExcursionForm),
       },
       {
@@ -102,12 +107,15 @@ export const routes: Routes = [
       {
         path: 'reservations/nouvelle',
         title: 'Nouvelle réservation',
+        canDeactivate: [quitterSansEnregistrer],
         loadComponent: () =>
           import('./reservations/reservation-form').then((m) => m.ReservationForm),
       },
       {
         path: 'reservations/:id/modifier',
         title: 'Modifier la réservation',
+        canActivate: [identifiantValide],
+        canDeactivate: [quitterSansEnregistrer],
         loadComponent: () =>
           import('./reservations/reservation-form').then((m) => m.ReservationForm),
       },

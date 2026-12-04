@@ -3,6 +3,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { errorMessage } from '../core/error-message';
 import { ExcursionService } from '../core/excursion.service';
+import { FormulaireProtege } from '../core/guards';
 import { ExcursionInput } from '../core/models';
 import { decimalesMax, entier, longueurUtile, strictementPositif } from '../shared/validators';
 
@@ -79,7 +80,7 @@ import { decimalesMax, entier, longueurUtile, strictementPositif } from '../shar
     }
   `,
 })
-export class ExcursionForm implements OnInit {
+export class ExcursionForm implements OnInit, FormulaireProtege {
   /** Absent à la création, présent sur la route « excursions/:id/modifier ». */
   readonly id = input<string>();
   protected readonly isEdit = computed(() => this.id() !== undefined);
@@ -133,6 +134,11 @@ export class ExcursionForm implements OnInit {
     });
   }
 
+  /** Utilisé par la garde `quitterSansEnregistrer`. */
+  formulaireModifie(): boolean {
+    return this.form.dirty;
+  }
+
   protected showError(name: keyof typeof this.form.controls): boolean {
     const control = this.form.controls[name];
     return control.invalid && control.touched;
@@ -150,7 +156,11 @@ export class ExcursionForm implements OnInit {
     this.saving.set(true);
     this.error.set(null);
     request.subscribe({
-      next: (excursion) => this.router.navigate(['/excursions', excursion.id]),
+      next: (excursion) => {
+        // Enregistré : plus de modifications à perdre, la garde de sortie laisse passer.
+        this.form.markAsPristine();
+        this.router.navigate(['/excursions', excursion.id]);
+      },
       error: (error: unknown) => {
         this.error.set(errorMessage(error));
         this.saving.set(false);
