@@ -2,7 +2,7 @@
 
 **Visit Tunisia** fait découvrir la Tunisie (carte, sites, gastronomie, agenda, infos pratiques). **Djerba** en est une destination : une fois à Djerba, un menu dédié donne accès aux excursions, aux réservations et à l'estimation du budget.
 
-Projet individuel du module Développement Angular : une application Angular connectée à une API REST documentée avec Swagger UI, pour gérer des excursions et leurs réservations.
+Projet individuel du module Développement Angular (IGL3, 2026/2027) : une application Angular connectée à une API REST documentée avec Swagger UI, pour gérer des excursions et leurs réservations.
 
 ## Prérequis
 
